@@ -35,7 +35,8 @@
         "overlap_threshold": 0.98,
         "nlp_threshold": 50.0,
         "dist_diagH_threshold": 0.0,
-        "dist_func_threshold": 0.0
+        "dist_func_threshold": 0.0,
+        "optim_time_limit": 15.0
     },
     "actions": [
         {

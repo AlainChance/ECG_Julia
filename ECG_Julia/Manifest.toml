@@ -299,7 +299,7 @@ version = "1.7.0"
 [[deps.ECG_Julia]]
 path = "."
 uuid = "a8b0bfe0-d4f6-43ed-964b-b5dfdbbd133b"
-version = "0.1.0"
+version = "1.1.0"
 
 [[deps.EnumX]]
 git-tree-sha1 = "c49898e8438c828577f04b92fc9368c388ac783c"

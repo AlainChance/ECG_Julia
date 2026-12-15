@@ -188,7 +188,7 @@ function MatrixElements(k0,l0,j0,grad_k,grad_l; param::Param=param,verbose1=verb
     
     else
         # [Muolo] A.1.1 Overlap integral
-        Skl = PI^(3.0*n/2.0)/det_tAkl*sqrt(det_tAkl)
+        Skl = PI^(3.0*n/2.0)/(det_tAkl*sqrt(det_tAkl))   # pi^(3n/2) det^(-3/2)
         
     end
 #----------------------------------------------------

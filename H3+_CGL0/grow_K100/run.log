@@ -1,0 +1,27 @@
+2026-12-07 01:49:17 start (ECG.jl md5 91fa07782322)
+2026-12-07 01:50:15 check K=40 cycle 0: E = -1.2982128016512076, exit 0, 58 s
+2026-12-07 01:52:42 enl K=50 cycle 0: E = -1.298643561854939, exit 0, 146 s
+2026-12-07 01:55:48 grow K=50 cycle 1: E = -1.2994633756944876, exit 0, 187 s
+2026-12-07 01:55:48 grow K=50 cycle 1 gained less than 0.001 Ha: stage ends
+2026-12-07 01:58:53 enl K=60 cycle 0: E = -1.299739082274988, exit 0, 185 s
+2026-12-07 02:03:39 grow K=60 cycle 1: E = -1.3005872558843639, exit 0, 285 s
+2026-12-07 02:03:39 grow K=60 cycle 1 gained less than 0.001 Ha: stage ends
+2026-12-07 02:06:33 enl K=70 cycle 0: E = -1.3008819784007501, exit 0, 175 s
+2026-12-07 02:11:30 grow K=70 cycle 1: E = -1.3019760199422032, exit 0, 297 s
+2026-12-07 02:16:36 grow K=70 cycle 2: E = -1.3027942983414802, exit 0, 306 s
+2026-12-07 02:16:36 grow K=70 cycle 2 gained less than 0.001 Ha: stage ends
+2026-12-07 02:19:30 enl K=80 cycle 0: E = -1.3029804622896157, exit 0, 174 s
+2026-12-07 02:25:37 grow K=80 cycle 1: E = -1.303981098813178, exit 0, 367 s
+2026-12-07 02:31:56 grow K=80 cycle 2: E = -1.304731411464752, exit 0, 379 s
+2026-12-07 02:31:56 grow K=80 cycle 2 gained less than 0.001 Ha: stage ends
+2026-12-07 02:35:50 enl K=90 cycle 0: E = -1.3049087047307784, exit 0, 233 s
+2026-12-07 02:44:05 grow K=90 cycle 1: E = -1.3057628629888716, exit 0, 496 s
+2026-12-07 02:44:05 grow K=90 cycle 1 gained less than 0.001 Ha: stage ends
+2026-12-07 02:48:10 enl K=100 cycle 0: E = -1.30591377299333, exit 0, 245 s
+2026-12-07 02:58:25 grow K=100 cycle 1: E = -1.3068899660242905, exit 0, 615 s
+2026-12-07 02:58:25 grow K=100 cycle 1 gained less than 0.001 Ha: stage ends
+2026-12-07 02:58:25 deep stage at K=100: gain-rate term 1.310585e-06 Ha/s
+2026-12-07 03:08:12 deep K=100 cycle 1: E = -1.3076332756471967, exit 0, 587 s
+2026-12-07 03:08:12 deep K=100 cycle 1 gained less than 0.000769313395 Ha: stage ends
+2026-12-07 03:09:01 final_check: E = -1.3076332756471978E+00
+2026-12-07 03:09:01 done

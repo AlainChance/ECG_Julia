@@ -6,7 +6,9 @@
 # (each length 2*npt) by forward-mode AD (ForwardDiff) of a single type-generic kernel.
 #
 # Why this works: the kernel _HS(vechLk, vechLl) allocates every intermediate with the PROMOTED element type of its inputs,
-# so ForwardDiff. Verified on a 3-function Nitrogen basis: the AD Dk/Dl match central finite differences to ~1e-10.
+# so ForwardDiff Duals flow through. The energy gradient built from Dk (ECG.loss_grad!) was checked on a 3-function
+# nitrogen basis: it matches central finite differences of the energy to 4e-8 (relative to the largest
+# component) and takes 0.37 of their time.
 #
 # Reference
 # [Sharkey2014] K. L. Sharkey, L. Adamowicz, An algorithm for nonrelativistic quantum-mechanical finite-nuclear-mass 

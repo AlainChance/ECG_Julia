@@ -136,20 +136,29 @@ function apply!(cfg::AbstractDict; verbose::Bool=true)
             setproperty!(P, sym, _convert_to(typeof(old), v))
             verbose && println("apply! - ECG_Param.$k = $(repr(v))")
         else
-            println("apply! - WARNING: unknown ECG_Param setting ignored: $k")
+            println("apply! - WARNING: ECG_Param setting $k is not available in this version of ECG_Julia - ignored")
         end
     end
 
     p0 = P.param0
     T0 = typeof(p0)
+    grad_requested = false
     for (k, v) in get(cfg, "param0", Dict{String,Any}())
         sym = Symbol(k)
         if hasfield(T0, sym)
             setfield!(p0, sym, _convert_to(fieldtype(T0, sym), v))
             verbose && println("apply! - param0.$k = $(repr(v))")
         else
-            println("apply! - WARNING: unknown param0 field ignored: $k")
+            println("apply! - WARNING: param0 setting $k is not available in this version of ECG_Julia - ignored")
+            # a gradient choice this version does not have: use its own analytic gradient (ForwardDiff) instead
+            occursin("grad", lowercase(String(k))) && v !== nothing && v !== false && (grad_requested = true)
         end
+    end
+    if grad_requested && hasfield(T0, :analytic_grad) && !getfield(p0, :analytic_grad) &&
+       !haskey(get(cfg, "param0", Dict{String,Any}()), "analytic_grad")
+        setfield!(p0, :analytic_grad, true)
+        println("apply! - the configuration asks for a gradient setting this version does not have: " *
+                "using its automatic-differentiation (ForwardDiff) gradient, param0.analytic_grad = true")
     end
 
     # cfg["actions"] (optional) — stored raw so ECG_Init.data_init() can turn it
@@ -229,13 +238,15 @@ function save_config(config_file::AbstractString="ecg_config.json";
 end
 
 #------------------------------------------------------------------------------
-# write_config_actions!() — update the "actions" array of the configuration file
-# read by read_config (or `config_file`) with the current ECG_Init.action_list
-# (via ECG_Init.actions_to_config), leaving the other sections untouched. Called
-# by ECG.do_action() just before it writes inout_1.txt, so the configuration is
-# ready to drive a follow-on run. Returns true if the file was updated; a no-op
-# (returns false) if no config file was read, it no longer exists, or ECG_Init is
-# unavailable.
+# write_config_actions!() — write the follow-on configuration ecg_config_1.json next to
+# the configuration file read by read_config (or `config_file`): that file with its
+# "actions" array replaced by the executed ECG_Init.action_list (via
+# ECG_Init.actions_to_config) and param0.cbs set to the final basis size, the other
+# sections untouched. The input configuration is never modified, so rerunning a folder
+# repeats the same run; a follow-on run copies ecg_config_1.json to ecg_config.json,
+# as inout_1.txt to inout.txt. Called by ECG.do_action() just before it writes
+# inout_1.txt. Returns true if the file was written; a no-op (returns false) if no
+# config file was read, it no longer exists, or ECG_Init is unavailable.
 #------------------------------------------------------------------------------
 function write_config_actions!(action_list; config_file::AbstractString=_config_file[])
     isempty(config_file) && return false
@@ -244,7 +255,17 @@ function write_config_actions!(action_list; config_file::AbstractString=_config_
     (isdefined(parent, :ECG_Init) && isdefined(parent.ECG_Init, :actions_to_config)) || return false
     cfg = JSON.parsefile(config_file)
     cfg["actions"] = parent.ECG_Init.actions_to_config(action_list)
-    open(config_file, "w") do io
+
+    #---------------------------------------------------------------------------------------------
+    # The final basis size, so a follow-on run starts from the basis that is actually on disk. This is
+    # the JSON path's counterpart to the BASIS_SIZE line write_inout emits in inout_1.txt.
+    #---------------------------------------------------------------------------------------------
+    if isdefined(parent, :ECG_Init) && isdefined(parent.ECG_Init, :param) &&
+       parent.ECG_Init.param !== nothing && haskey(cfg, "param0")
+        cfg["param0"]["cbs"] = parent.ECG_Init.param.cbs
+    end
+
+    open(joinpath(dirname(abspath(config_file)), "ecg_config_1.json"), "w") do io
         JSON.print(io, cfg, 4)
     end
     return true

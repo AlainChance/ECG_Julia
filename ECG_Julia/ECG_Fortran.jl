@@ -110,7 +110,7 @@ function _accept_energy(p::Param, prev_energy, src::AbstractString, verbose1::Bo
         above_current::AbstractString = "> current energy",
         within::AbstractString        = "<= current energy")
     E   = p.CurrEnergy
-    tol = p.EigvalTol
+    tol = abs(p.EigvalTol)   # a negative EIGVAL_TOLERANCE selects a stop mode of the eigensolver; its size is the tolerance
     tgt = param0.TargetEnergy
 
     if E < tgt - tol

@@ -25,6 +25,30 @@ import ...ECG_Param: all_real
 using Parameters, LinearAlgebra, ForwardDiff
 
 #-------------------------------------------------------------------------------------------------------------------------------
+# Branch of det(C)^(-3/2), C = Ck + tCl (see _branch in ECG_Matelem_CGL0). The right root is prod_i p_i^(-3/2) over the
+# pivots p_i of the unpivoted elimination of the complex-symmetric C, each with Re > 0 since Re C is positive definite. The
+# principal dC^(-3/2) differs from it in sign when the pivots' arguments add up to more than pi in magnitude (large imaginary
+# widths B), giving the term the wrong sign. Returns -1 for such a term, else +1. Evaluated on the values (W is ComplexF64
+# scratch): the sign is locally constant and carries no derivative. Never needed when all_real == "T" (B = 0, C real).
+#-------------------------------------------------------------------------------------------------------------------------------
+function _branch_sign!(W::Matrix{ComplexF64}, C, dC)
+    n = size(C, 1)
+    @inbounds for j in 1:n, i in 1:n
+        W[i,j] = ComplexF64(ForwardDiff.value(real(C[i,j])), ForwardDiff.value(imag(C[i,j])))
+    end
+    s = one(ComplexF64)
+    @inbounds for i in 1:n
+        p = W[i,i]; s *= sqrt(p)
+        for b in i+1:n
+            f = W[i,b]/p
+            for a in i+1:n; W[a,b] -= W[a,i]*f; end
+        end
+    end
+    d = ComplexF64(ForwardDiff.value(real(dC)), ForwardDiff.value(imag(dC)))
+    real(s*conj(sqrt(d))) < 0.0 ? -1 : 1
+end
+
+#-------------------------------------------------------------------------------------------------------------------------------
 # Type-generic complex kernel: (vechLk, vechLl) -> (Hkl, Skl). All scratch arrays use the promoted element type so that
 # ForwardDiff Duals (real) propagate through the complex arithmetic, the matrix inverse/determinant and the 36-term sum.
 #-------------------------------------------------------------------------------------------------------------------------------
@@ -65,6 +89,7 @@ function _HS(vechLk, vechLl, n, np1, M, Q0, Q, covec, pp, parvec)
     MAlA = MAl*iC
     tau = tr(AAkMAl)
     FAC = ONEFOURTH*(PI^(n*THREEHALF))*(dC^(-THREEHALF))
+    all_real != "T" && _branch_sign!(Matrix{ComplexF64}(undef, n, n), tCkl, dC) < 0 && (FAC = -FAC)
     CT  = Complex{T}
     sumS = zero(CT); sumT = zero(CT); sumV = zero(CT)
     for ii in 1:36

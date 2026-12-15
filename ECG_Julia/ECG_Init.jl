@@ -62,7 +62,6 @@ export action_type, actions_to_config, actions_from_config
 # Using Printf - https://docs.julialang.org/en/v1/stdlib/Printf/
 using Printf
 
-# Delimited Files, https://docs.julialang.org/en/v1/stdlib/DelimitedFiles/
 using DelimitedFiles
 
 using Random
@@ -285,6 +284,73 @@ BFPI[35,1]=FIVE
 BFPI[35,2]=SIX
 BFPI[35,3]=SEVEN
 
+#---------------------------------------------------------------------------------------------------------
+# Define _assert_symmetry_commutes() — every transformation in the symmetry operator must commute with H.
+#
+# The matrix elements apply the permutation operator to the KET only, with an UNTRANSFORMED Hamiltonian
+# (Y†Y moved to the ket). That is exact only for transformations H is invariant under, which for this
+# Hamiltonian means: the underlying particle permutation maps the mass and charge vectors onto themselves.
+# Otherwise the assembled matrix is not the matrix of H in any basis and the energy is not a variational
+# bound. The licence for the ket-only form, and the particle labelling it assumes (reference particle = 1,
+# then the other particles), are stated in Sharkey, Bubin & Adamowicz, Phys. Rev. A 83, 012506 (2011), Sec. IV.
+#
+# Tested on the transformation matrices W (the operator may come from a string or from the Y*.txt files).
+# Two exact conditions are equivalent to [H, W] = 0 here:
+#   kinetic    W M W' = M   (M = inverse-mass matrix of the pseudoparticle coordinates)
+#   potential  W' maps the set of Coulomb pair functionals onto itself with equal charge products
+#              (pair vectors e_i for reference-i, e_i - e_j for i-j).
+#---------------------------------------------------------------------------------------------------------
+function _assert_symmetry_commutes(param)
+    n = param.n
+    n < 1 && return nothing
+    M  = param.MassMatrix
+    q0 = param.PseudoCharge0
+    q  = param.PseudoCharge
+    (M === nothing || isempty(M) || length(q) < n) && return nothing
+
+    Ls = Vector{Vector{Float64}}(); cs = Float64[]
+    for i in 1:n
+        v = zeros(n); v[i] = 1.0; push!(Ls, v); push!(cs, q0 * q[i])
+    end
+    for i in 1:n, j in i+1:n
+        v = zeros(n); v[i] = 1.0; v[j] = -1.0; push!(Ls, v); push!(cs, q[i] * q[j])
+    end
+    tolM = 1.0e-9 * max(1.0, maximum(abs, M))
+
+    function why_not_symmetry(W)
+        maximum(abs.(W * M * transpose(W) .- M)) > tolM && return "masses not preserved"
+        for (p, L) in enumerate(Ls)
+            u = transpose(W) * L
+            any(r -> cs[r] == cs[p] && (maximum(abs.(u .- Ls[r])) < 1.0e-9 || maximum(abs.(u .+ Ls[r])) < 1.0e-9),
+                eachindex(Ls)) || return "charges not preserved"
+        end
+        return ""
+    end
+
+    bad = Tuple{String,Int,Int,String}[]
+    for (name, Wset) in (("Y", param.YMatr), ("Y'Y", param.YHYMatr))
+        (Wset === nothing || ndims(Wset) != 3) && continue
+        for t in 1:size(Wset, 3)
+            r = why_not_symmetry(Float64.(Wset[:, :, t]))
+            isempty(r) || push!(bad, (name, t, size(Wset, 3), r))
+        end
+    end
+    if isempty(bad)
+        if verbose1
+            println("\nSymmetry operator: every term preserves masses and charges")
+            println(trace_f, "\nSymmetry operator: every term preserves masses and charges")
+        end
+        return nothing
+    end
+    name, t, nt, r = bad[1]
+    error("symmetry operator " * repr(param.YOperatorString) * ": " * string(length(bad)) * " term(s) permute " *
+          "particles that differ in mass or charge (first: term " * string(t) * " of " * string(nt) * " of " * name *
+          ", " * r * "). The SYMMETRY field numbers ALL particles, with the reference particle (the nucleus of an " *
+          "atom) as 1; a projector published in ELECTRON labels must be shifted by one (e.g. the lithium 2S " *
+          "projector (1+P12)(1-P23) in electron labels is (1+P23)(1-P34) here). With such an operator the energy " *
+          "would not be a variational bound.")
+end
+
 #----------------------------------------------------------
 # Define read_Param() that reads parameters file Param.txt
 #----------------------------------------------------------
@@ -304,31 +370,32 @@ function read_Param(; param_file=param_file, trace_f=trace_f)
         NumYHYTerms = parse(Int64, lines[4])
         ApproxEnergy = parse(Float64, lines[5])
 
-        close(param_file)
-        
+        close(f)
+
     else
         if verbose1
             println("\nReading parameters from ECG_Param.param0")
             println(trace_f, "\nReading parameters from ECG_Param.param0")
         end
-        
+
         npart = param0.npart
         cbs = param0.cbs
         NumYHYTerms = param0.NumYHYTerms
-        
+
         param0.ApproxEnergy = max(param0.ApproxEnergy, param0.TargetEnergy)
         ApproxEnergy = param0.ApproxEnergy
+    end
 
-        TargetEnergy = param0.TargetEnergy
-    
-        n::Int64 = npart-1
-        np1::Int64 = Int(n*(n+1)/2)
-    
-        if CGL0 || N_C_Pvec
-            npt = 2*np1
-        else
-            npt = np1
-        end
+    # Derived on both branches (the Param.txt branch used to leave them undefined)
+    TargetEnergy = param0.TargetEnergy
+
+    n::Int64 = npart-1
+    np1::Int64 = Int(n*(n+1)/2)
+
+    if CGL0 || N_C_Pvec
+        npt = 2*np1
+    else
+        npt = np1
     end
     
     if verbose1
@@ -456,6 +523,8 @@ Base.@kwdef mutable struct action
     seed::Union{Int64, Nothing}
     nlp0::Bool = param0.nlp0
     coeff_nlp::Float64 = param0.coeff_nlp
+    optim_iter::Int64 = 0            # OPT_CYCLE: per-action override of param0.optim_iter (0 = use global)
+    optim_time_limit::Float64 = 0.0  # OPT_CYCLE: per-action override of param0.optim_time_limit (0 = use global)
 end
 
 #---------------------------
@@ -510,7 +579,7 @@ function action_print(; action_list::Vector{action}=action_list)
         for it in action_list
             s = " "
             if it.seed == nothing
-                s_seed = " No seed"
+                s_seed = " No_seed"
             else
                 s_seed = string(it.seed)
             end
@@ -561,6 +630,8 @@ function actions_to_config(action_list::Vector{action}=action_list)
                 "seed"          => a.seed,           # Int or nothing -> JSON null
                 "nlp0"          => a.nlp0,
                 "coeff_nlp"     => a.coeff_nlp,
+                "optim_iter"       => a.optim_iter,
+                "optim_time_limit" => a.optim_time_limit,
             ) for a in action_list]
 end
 
@@ -574,7 +645,13 @@ function actions_from_config(arr)
             Type = Int(tval)
         else
             Type = findfirst(==(String(tval)), action_type)
-            Type === nothing && error("actions_from_config: unknown action Type \"$tval\" in action $i (expected one of $action_type)")
+            if Type === nothing
+                # an action this version does not implement: say so and skip it (the run goes on with the others)
+                msg = "WARNING actions_from_config: action $i \"$tval\" is not available in this version of ECG_Julia - skipped " *
+                      "(available: " * join(action_type, ", ") * ")"
+                println(msg); isdefined(@__MODULE__, :trace_f) && trace_f isa IO && println(trace_f, msg)
+                continue
+            end
         end
         # "seed": null/missing -> nothing, otherwise an integer.
         sval = get(d, "seed", nothing)
@@ -592,6 +669,8 @@ function actions_from_config(arr)
             seed          = seed,
             nlp0          = Bool(get(d, "nlp0", param0.nlp0)),
             coeff_nlp     = Float64(get(d, "coeff_nlp", param0.coeff_nlp)),
+            optim_iter       = Int(get(d, "optim_iter", 0)),
+            optim_time_limit = Float64(get(d, "optim_time_limit", 0.0)),
         ))
     end
     return action_list
@@ -691,7 +770,7 @@ function history_plot(; history_list::Vector{history}=history_list)
         println("\nHistory plot")
         println(trace_f, "\nHistory plot")
         
-        plot1 = plot(Basis_size, Energy, lw=3, label=string("Target energy ", param0.TargetEnergy), 
+        plot1 = plot(Basis_size, Energy, lw=3, label="Energy", 
             title = string("Ground state energy ", param0.name), xlabel = ("Basis size"), ylabel = ("Energy"), 
             grid = gridlinewidth=1)
         
@@ -811,6 +890,7 @@ using Parameters
     ZIndex_db::Vector{Int64} = ones(Int64, cbs)      # Set ZIndex_db vector to all ones
     ZIndex_used_db::Bool = true
     NonlinParam_db::Matrix{Float64} = zeros(cbs, npt)
+    db_loaded::Bool = false                          # true when NonlinParam_db holds the rows of NonlinParam_db_file
     YOperatorString::String = " "
     NumYTerms::Int = NumYHYTerms
     NumYHYTerms::Int = NumYHYTerms
@@ -848,7 +928,6 @@ using Parameters
     data_init_ok::Bool = true
     div_by_zero::Bool = false
     n_div_by_zero::Int64 = 0
-    nlp0::Bool = param0.nlp0
     do_setup_nlp::Bool = false
 end
 
@@ -869,16 +948,25 @@ function read_NonlinParam(; param::Param=param, NonlinParam_file=NonlinParam_fil
     
     if isfile(NonlinParam_file)
 
-        m = readdlm(NonlinParam_file)
-        
+        # '#' starts a comment: whole-line comments (e.g. a header) and trailing comments are skipped
+        m = readdlm(NonlinParam_file; comments = true, comment_char = '#')
+
         basis_size = size(m)[1]
         size_m_2 = size(m)[2]
-        
+
         if size_m_2 == npt + 1
             ZIndex = ones(Int64, basis_size)
             NonlinParam = m[:,2:end]
             n_nlp = npt
-            
+            # No ZIndex column: every function gets ZIndex 1. Say so for the models that use ZIndex, since a basis
+            # written with other ZIndex values would silently become a different basis.
+            if N_Pvec || N_matr || RGL1
+                zmsg = "WARNING read_NonlinParam - " * string(NonlinParam_file) * " has no ZIndex column (" *
+                       string(size_m_2) * " fields per row): ZIndex set to 1 for every function, and MatElem_method " *
+                       string(MatElem_method) * " uses ZIndex."
+                println(zmsg); println(trace_f, zmsg)
+            end
+
         elseif size_m_2 == npt + 2
             ZIndex_used = true
             ZIndex = Int64.(m[:,2])
@@ -919,8 +1007,8 @@ function read_NonlinParam(; param::Param=param, NonlinParam_file=NonlinParam_fil
         end
 
         if verbose1
-            println("\nRead ", basis_size, " of ", n_nlp, " non-linear basis set parameters from file ", NonlinParam_file)
-            println(trace_f, "\nRead ", basis_size, " of ", n_nlp, " non-linear basis set parameters from file ", NonlinParam_file)
+            println("\nRead ", basis_size, " basis functions x ", n_nlp, " non-linear parameters from file ", NonlinParam_file)
+            println(trace_f, "\nRead ", basis_size, " basis functions x ", n_nlp, " non-linear parameters from file ", NonlinParam_file)
         end
     
         if ZIndex_used && verbose1 && basis_size <= max_print_H
@@ -970,13 +1058,18 @@ function read_NonlinParam_db(; param::Param=param, NonlinParam_db_file=NonlinPar
             param.NonlinParam_db = NonlinParam_db
             param.ZIndex_db = ZIndex_db
             param.ZIndex_used_db = ZIndex_used_db
+            param.db_loaded = true
+            if verbose1
+                println("\nFile ", NonlinParam_db_file, ": ", size(NonlinParam_db, 1), " template functions read")
+                println(trace_f, "\nread_NonlinParam_db - File ", NonlinParam_db_file, ": ", size(NonlinParam_db, 1), " template functions read")
+            end
         end
     else
-        param0.nlp0 = true
+        # Without the file, new functions take the current basis as templates (param.db_loaded stays false).
         
         if verbose1
-            println("\nFile ", NonlinParam_db_file, " not found")
-            println(trace_f, "\nread_NonlinParam_db - File ", NonlinParam_db_file, " not found")
+            println("\nFile ", NonlinParam_db_file, " not found: new functions take the current basis as templates")
+            println(trace_f, "\nread_NonlinParam_db - File ", NonlinParam_db_file, " not found: new functions take the current basis as templates")
         end
     end
 
@@ -1012,8 +1105,8 @@ function setup_nlp(nfunc::Int64; param::Param=param, verbose1=verbose1)
     size_db = size(param.NonlinParam_db)[1]
     npt = size(param.NonlinParam)[2]
 
-    # Set-up template NonLinParam
-    if param0.nlp0
+    # Set-up template NonLinParam: NonlinParam_db only when it was read from NonlinParam_db_file
+    if param0.nlp0 || !param.db_loaded
         if verbose1
             if nfunc == 1
                 println("\nRandomly selecting one basis function with seed: ", seed)
@@ -1050,13 +1143,18 @@ function setup_nlp(nfunc::Int64; param::Param=param, verbose1=verbose1)
     # Set up items from Kstart to Kstop in NonlinParam
     for i in Kstart:Kstop
         x = rand(Float64,(nfunc, param.npt)) - shift
-        r = rand(0.8:1.2)
-        param.NonlinParam[i,:] = r.*(param0.coeff_nlp.*x[i-Kstart+1,:] + NonlinParam_t[ix[i],:])
+        r = 0.8 + 0.4*rand()   # uniform in [0.8, 1.2) (rand(0.8:1.2) is a unit-step range: always 0.8)
+        param.NonlinParam[i,:] = r.*(param0.coeff_nlp.*x[i-Kstart+1,:] + NonlinParam_t[ix[mod(i - 1, size_t) + 1],:])
     end
 
-    # Copy ZIndex
+    # ZIndex: the template row's when the templates are NonlinParam_db and it carries a ZIndex column; otherwise the default
     if param.ZIndex_used
         param.ZIndex = ones(Int64, nfunc)
+        if !param0.nlp0 && param.db_loaded && param.ZIndex_used_db
+            for i in Kstart:Kstop
+                param.ZIndex[i] = param.ZIndex_db[ix[mod(i - 1, size_t) + 1]]
+            end
+        end
     end
     
     return
@@ -1071,6 +1169,14 @@ end # function setup_nlp
 # GitHub https://github.com/sbubin/ATOM-MOL-nonBO/tree/master/src
 # ATOM_MOL-nonBO, module workproc: https://github.com/sbubin/ATOM-MOL-nonBO/blob/master/src/workproc.f90
 #-------------------------------------------------------------------------------------------------------------------------------
+
+# '#' starts a comment in inout.txt: everything from it to the end of the line is ignored. "No seed" (two tokens, as
+# version 1.0.0 wrote an action without a seed into inout_1.txt) is read as the single token No_seed.
+_strip_comment(x) = replace(first(split(x, '#'; limit=2)), "No seed" => "No_seed")
+
+# A seed field of an action line: an integer, or No_seed (as write_inout writes an action without a seed)
+_parse_seed(s) = s == "No_seed" ? nothing : parse(Int64, s)
+
 function read_inout(; inout_file=inout_file, NonlinParam_file=NonlinParam_file, Mass_file=Mass_file, trace_f=trace_f,
         PseudoCharge_file=PseudoCharge_file, history_list::Vector{history}=history_list, verbose1=verbose1)
 
@@ -1105,11 +1211,15 @@ function read_inout(; inout_file=inout_file, NonlinParam_file=NonlinParam_file, 
     f = open(inout_file)
         
     dict = Dict{String, Int32}()
-    
+
     i = 1
-    
+    last_sep = 0   # line number of the last "====" separator; the basis rows follow it
+
     for x in eachline(f)
-        z = split(x) # Julia split, https://docs.julialang.org/en/v1/base/strings/
+        z = split(_strip_comment(x)) # Julia split, https://docs.julialang.org/en/v1/base/strings/
+        if !isempty(z) && startswith(z[1], "=")
+            last_sep = i
+        end
         if isempty(z)
             # Count empty lines too: the dict line numbers index into the raw
             # readlines() array of Phase 2, so every line must be counted.
@@ -1219,7 +1329,7 @@ function read_inout(; inout_file=inout_file, NonlinParam_file=NonlinParam_file, 
                 Kstep = nfo
 
                 if len_z >= 10
-                    seed1 = parse(Int64, z[10])
+                    seed1 = _parse_seed(z[10])
                 else
                     seed1 = nothing
                 end
@@ -1257,7 +1367,7 @@ function read_inout(; inout_file=inout_file, NonlinParam_file=NonlinParam_file, 
                 MaxEnergyEval = parse(Int64, z[9])
 
                 if len_z >= 13
-                    seed1 = parse(Int64, z[13])
+                    seed1 = _parse_seed(z[13])
                 else
                     seed1 = nothing
                 end
@@ -1295,7 +1405,7 @@ function read_inout(; inout_file=inout_file, NonlinParam_file=NonlinParam_file, 
                 ntrials = 1
 
                 if len_z >= 13
-                    seed1 = parse(Int64, z[13])
+                    seed1 = _parse_seed(z[13])
                 else
                     seed1 = nothing
                 end
@@ -1342,7 +1452,7 @@ function read_inout(; inout_file=inout_file, NonlinParam_file=NonlinParam_file, 
                 Kstep = nfo
 
                 if len_z >= 10
-                    seed1 = parse(Int64, z[10])
+                    seed1 = _parse_seed(z[10])
                 else
                     seed1 = nothing
                 end
@@ -1365,7 +1475,11 @@ function read_inout(; inout_file=inout_file, NonlinParam_file=NonlinParam_file, 
             #------------------------------
             # History current or list item
             #------------------------------
-            if z[1] != "MASSES" && z[1] != "CHARGES" && (len_z == 5 || len_z == 6) && length(z[1]) < 5
+            # A history line is "rank energy ncycles init neval [seed]": integers in fields 1, 3, 4 and 5. Testing them
+            # keeps basis rows of 5 or 6 fields (e.g. two pseudoparticles with a ZIndex column), which carry floats
+            # there, from being taken for history lines.
+            if z[1] != "MASSES" && z[1] != "CHARGES" && (len_z == 5 || len_z == 6) && length(z[1]) < 5 &&
+               all(t -> tryparse(Int64, t) !== nothing, (z[1], z[3], z[4], z[5]))
 
                 rank = parse(Int64, z[1])
                 
@@ -1400,7 +1514,7 @@ function read_inout(; inout_file=inout_file, NonlinParam_file=NonlinParam_file, 
     # Phase 2 - Re-open inout_file, read all lines at once and leverage the dictionary to access its content 
     #--------------------------------------------------------------------------------------------------------
     f = open(inout_file)
-    lines = readlines(f)
+    lines = [_strip_comment(l) for l in readlines(f)]   # same comment rule as Phase 1
 
     #-----------------------------------------------------
     # Retrieve npart, n, npt and cbs from param structure
@@ -1537,24 +1651,28 @@ function read_inout(; inout_file=inout_file, NonlinParam_file=NonlinParam_file, 
     #----------
     # SYMMETRY
     #----------
+    # The operator can come from the SYMMETRY string or from the four Y*.txt files (see data_init). A SYMMETRY
+    # line with no value -- as write_inout writes it when the operator came from the files -- counts as absent.
+    YOperatorString = param.YOperatorString
+    Y_files_present = all(isfile, ("YCoeff.txt", "YMatr.txt", "YHYCoeff.txt", "YHYMatr.txt"))
     v = get(dict, "SYMMETRY", nothing)
-    if v !== nothing
-        x = lines[v]
-        if x != 0
-            z = split(x)
-            YOperatorString = strip(z[2])
-            param.YOperatorString = YOperatorString
-            if verbose1
-                println("\nSYMMETRY - YOperatorString: ", YOperatorString)
-                println(trace_f, "\nSYMMETRY - YOperatorString: ", YOperatorString)
-            end
+    z = v === nothing ? SubString{String}[] : split(lines[v])
+    if length(z) >= 2
+        YOperatorString = strip(z[2])
+        param.YOperatorString = YOperatorString
+        if verbose1
+            println("\nSYMMETRY - YOperatorString: ", YOperatorString)
+            println(trace_f, "\nSYMMETRY - YOperatorString: ", YOperatorString)
         end
-    else
+    elseif !Y_files_present
         ok = false
         if verbose1
-            println("SYMMETRY missing")
-            println(trace_f, "SYMMETRY missing")
+            println("SYMMETRY missing (and no YCoeff/YMatr/YHYCoeff/YHYMatr.txt files)")
+            println(trace_f, "SYMMETRY missing (and no YCoeff/YMatr/YHYCoeff/YHYMatr.txt files)")
         end
+    elseif verbose1
+        println("\nSYMMETRY - no operator string: the operator is read from the Y*.txt files")
+        println(trace_f, "\nSYMMETRY - no operator string: the operator is read from the Y*.txt files")
     end
         
     #------------
@@ -1631,9 +1749,12 @@ function read_inout(; inout_file=inout_file, NonlinParam_file=NonlinParam_file, 
         x = lines[v]
         if x != 0
             z = split(x)
-            # Set EigvalTol to the maximum of _EPS and the required value in the inout file
-            z[2] = replace(z[2], "D"=>"E") 
-            EigvalTol = max(_EPS, parse(Float64, z[2]))
+            # The size of the tolerance is at least _EPS. Its SIGN is kept: a negative EIGVAL_TOLERANCE asks the inverse
+            # iteration (solver "I") to stop when the change stops falling below |tol| (as in ATOM-MOL-nonBO); every other
+            # use of the tolerance takes its absolute value.
+            z[2] = replace(z[2], "D"=>"E")
+            t = parse(Float64, z[2])
+            EigvalTol = t < 0 ? -max(_EPS, -t) : max(_EPS, t)
             if verbose1
                 println("\nEIGVAL_TOLERANCE - EigvalTol: ", EigvalTol)
                 println(trace_f, "\nEIGVAL_TOLERANCE - EigvalTol: ", EigvalTol)
@@ -1690,6 +1811,11 @@ function read_inout(; inout_file=inout_file, NonlinParam_file=NonlinParam_file, 
                 z[1+i] = replace(z[1+i], "D"=>"E")
                 param.RG[i] = parse(Float64, z[1+i])
             end
+            # gen_trial_param! reads param0.RG_p1/RG_s1/RG_s2: pass the inout values on (they were ignored)
+            n_rg = length(z)-1
+            n_rg >= 1 && (param0.RG_p1 = param.RG[1])
+            n_rg >= 2 && (param0.RG_s1 = param.RG[2])
+            n_rg >= 3 && (param0.RG_s2 = param.RG[3])
             if verbose1
                 println("\nGENERATOR_PARAM - RG: ", param.RG)
                 println(trace_f, "\nGENERATOR_PARAM - RG: ", param.RG)
@@ -1706,18 +1832,35 @@ function read_inout(; inout_file=inout_file, NonlinParam_file=NonlinParam_file, 
         ZIndex = ones(Int64, cbs)         # Set ZIndex vector to all ones
         NonlinParam = zeros(cbs, npt)
         
+        n_rows = 0
+        width1 = 0
         for i in 1:cbs
             v = get(dict, string(i), nothing)
-            if v !== nothing
+            # The basis rows follow the last "====" separator; a line before it with the same leading
+            # number (a history entry) is not a basis row.
+            if v !== nothing && v > last_sep
                 x = lines[v]
                 if x != 0
                     z = split(x)
-                    
-                    # If CGL0 or N_C_Pvec and the number of elements is half of what is expected 
-                    if (CGL0 || N_C_Pvec) && (length(z) == np1+1 || length(z) == np1+2) 
+                    n_rows += 1
+
+                    # every basis row has the layout of the first one (the format is decided once)
+                    if n_rows == 1
+                        width1 = length(z)
+                    elseif length(z) != width1
+                        error("read_inout - " * string(inout_file) * ": basis row " * string(i) * " has " *
+                              string(length(z)) * " fields but the first basis row has " * string(width1))
+                    end
+
+                    # If CGL0 or N_C_Pvec and the number of elements is half of what is expected
+                    if (CGL0 || N_C_Pvec) && (length(z) == np1+1 || length(z) == np1+2)
                         # Reset npt to actual number of elements in a line
                         npt = np1
                         param.npt = np1
+                        # a ZIndex column (np1+2 fields) must set ZIndex_used, so that it is not read as a parameter
+                        if length(z) == np1+2
+                            ZIndex_used = true
+                        end
                         if i == 1 && verbose1
                             println("\nResetting number of non-linear parameters per basis function: ", np1)
                             println(trace_f, "\nResetting number of non-linear parameters per basis function: ", np1)
@@ -1729,13 +1872,11 @@ function read_inout(; inout_file=inout_file, NonlinParam_file=NonlinParam_file, 
                         end
                     # Invalid number of non-linear basis set parameters
                     else
-                        ok = false
-                        if verbose1
-                            println("\nInvalid number of non-linear parameters per basis function: ", length(z) - 1)
-                            println(trace_f, "\nInvalid number of non-linear parameters per basis function: ", length(z) - 1)
-                        end
-                        break
-                    end  
+                        # Fatal: before 1.1.0 the run went on silently with NonlinParam.txt, a different basis
+                        error("read_inout - " * string(inout_file) * ": basis row " * string(i) * " has " *
+                              string(length(z)) * " fields; expected " * string(npt+1) * " or " * string(npt+2) *
+                              ((CGL0 || N_C_Pvec) ? " (or " * string(np1+1) * " or " * string(np1+2) * " for real parts only)" : ""))
+                    end
                     
                     if ZIndex_used
                         z[2] = replace(z[2], "D"=>"E")
@@ -1758,10 +1899,18 @@ function read_inout(; inout_file=inout_file, NonlinParam_file=NonlinParam_file, 
             end
         end
 
+        # Fatal when the file states a basis (a BASIS_SIZE line, or basis rows) that it does not hold in full: the missing
+        # rows used to stay zero, or be taken from history entries, and the result was written over NonlinParam.txt.
+        # An inout.txt with neither (the system and the basis come from the config and NonlinParam.txt) is not concerned.
+        if (haskey(dict, "BASIS_SIZE") || n_rows > 0) && n_rows < cbs
+            error("read_inout - " * string(inout_file) * ": basis size " * string(cbs) * " but only " * string(n_rows) *
+                  " basis rows (numbered 1.." * string(cbs) * ") after the last ==== separator")
+        end
+
         param.ZIndex_used = ZIndex_used
         param.ZIndex = ZIndex
         param.NonlinParam = NonlinParam
-    
+
     else  # Current basis size, cbs = 0
         cbs = max(param0.cbs, 3)  # Set new basis size to be a minimum of 3
         param.cbs = cbs
@@ -1931,15 +2080,16 @@ function write_inout(; param::Param=param, inout_file="inout_F90.txt", action_li
         s = " "
         
         if it.seed == nothing
-            s_seed = " No seed"
+            s_seed = " No_seed"   # one token, so read_inout reads it back as `nothing`
         else
             s_seed = string(it.seed)
         end
-        
+
         if it.Type == basis_repl
-            s = @sprintf(" %s %s %i %i %i %i %s %i %.2f", action_type[it.Type], GSEPSolutionMethod, it.Kstart, it.Kstop, it.ntrials, 
-                it.MaxEnergyEval, s_seed, it.nlp0, it.coeff_nlp)
-            
+            # Same field order as BASIS_ENL, which is the order read_inout parses BASIS_REPL in
+            s = @sprintf(" %s %s %i %i %i %i %i %.2f %.2f %s %i %.2f", action_type[it.Type], GSEPSolutionMethod, it.Kstart, it.nfa, it.nfo,
+                it.ntrials, it.MaxEnergyEval, 0.98, 2.0, s_seed, it.nlp0, it.coeff_nlp)
+
         elseif it.Type == basis_enl
             s = @sprintf(" %s %s %i %i %i %i %i %.2f %.2f %s %i %.2f", action_type[it.Type], GSEPSolutionMethod, param.cbs, it.nfa, it.nfo, 
                 it.ntrials, it.MaxEnergyEval, 0.98, 2.0, s_seed, it.nlp0, it.coeff_nlp)
@@ -2251,9 +2401,10 @@ function data_init(; inout_file=inout_file, param_file=param_file, NonlinParam_d
     end
 
     #-----------------------------------------------------------------------
-    # If not param0.nlp0, read non linear basis set parameters file NonlinParam_db
+    # Read the template file NonlinParam_db_file when an action that draws new functions (BASIS_ENL, BASIS_ENL_F90,
+    # BASIS_REPL) has nlp0 false, or when the initial basis is set up (do_setup_nlp) with param0.nlp0 false
     #-----------------------------------------------------------------------
-    if !param0.nlp0
+    if (!param0.nlp0 && param.do_setup_nlp) || any(a -> !a.nlp0 && a.Type in (basis_enl, basis_enl_F90, basis_repl), action_list)
         ok = read_NonlinParam_db(; param=param, NonlinParam_db_file=NonlinParam_db_file, verbose1=verbose1)
     end
 
@@ -2394,7 +2545,12 @@ function data_init(; inout_file=inout_file, param_file=param_file, NonlinParam_d
         #------------------------------------
         # Compute NumYTerms, NumYHYTerms
         #------------------------------------
-        NumYTerms, NumYHYTerms = set_Young(YOperatorString; param=param, verbose1=verbose1, verbose2=verbose2)
+        if isempty(strip(YOperatorString))
+            # no SYMMETRY string: the files alone define the operator
+            NumYTerms, NumYHYTerms = param.NumYTerms, param.NumYHYTerms
+        else
+            NumYTerms, NumYHYTerms = set_Young(YOperatorString; param=param, verbose1=verbose1, verbose2=verbose2)
+        end
 
         #--------------------------------
         # Read YMatr from file YMatr.txt
@@ -2421,6 +2577,10 @@ function data_init(; inout_file=inout_file, param_file=param_file, NonlinParam_d
             println(trace_f, "\ndata_init - Y operator files ", join([f for f in Y_files if !isfile(f)], ", "),
                     " not found - computing Y / Y†Y operator terms with module SymmetryOperators")
         end
+
+        isempty(strip(YOperatorString)) &&
+            error("data_init - no symmetry operator: give a SYMMETRY string in inout.txt, or the four files " *
+                  join(Y_files, ", "))
 
         sym = SymmetryOperators.compute_operators(strip(YOperatorString), n)
 
@@ -2458,7 +2618,10 @@ function data_init(; inout_file=inout_file, param_file=param_file, NonlinParam_d
 
     param.NumYTerms = NumYTerms
     param.NumYHYTerms = NumYHYTerms
-    
+
+    # Every transformation of the operator must commute with H (refuses e.g. an electron-label string)
+    _assert_symmetry_commutes(param)
+
     # Set Transposit matrix
     Transposit = set_Transposit(n, npart)
     param.Transposit = Transposit
@@ -2516,12 +2679,15 @@ function data_init(; inout_file=inout_file, param_file=param_file, NonlinParam_d
     
     param.Indentity = Indentity
 
+    # do_action runs only if this is true; it used to keep whatever the Param constructor or read_inout left
+    param.data_init_ok = ok
+
     if !ok
         println("\nData initialization failed")
         println(trace_f, "\nData initialization failed")
         return false, param, action_list
     end
-    
+
     return ok, param, action_list
 end
 

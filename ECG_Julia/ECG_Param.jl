@@ -110,9 +110,44 @@ Base.@kwdef mutable struct Init_param
     # If overlap_threshold > 0 then a generated function is rejected if the overlap between any accepted function exceeds this threshold
     overlap_threshold::Float64 = 0.0
     #
+    # Overlap-conditioning floors on lambda_min, the smallest eigenvalue of the normalized overlap matrix S (unit diagonal).
+    # overlap_threshold tests pairs of functions and condition_max bounds the ratio of the energy eigenvalues, so neither
+    # sees a collective linear dependence of several functions; lambda_min does. Default 1.0e-4; 0.0 = off.
+    # If enl_draw_lambda_min_floor > 0 then a basis-enlargement candidate that lowers the energy is rejected when
+    # lambda_min of the whole enlarged basis is at or below this floor.
+    enl_draw_lambda_min_floor::Float64 = 1.0e-4
+    # If opt_lambda_min_floor > 0 then an optimization step (OPT_CYCLE) that lowers the energy is rejected when
+    # lambda_min of the basis after the step is below this floor.
+    opt_lambda_min_floor::Float64 = 1.0e-4
+    #
+    # Stall stop. A BASIS_ENL that ends short of its target size (no draw lowered the energy and passed the guards, or
+    # the basis is already at or below enl_draw_lambda_min_floor, which no enlargement can rise above by eigenvalue
+    # interlacing), or an OPT_CYCLE that starts below opt_lambda_min_floor and accepts no step, STOPS the run: the
+    # remaining actions are skipped, the files are written for the basis reached, a STALL report goes to the trace, and
+    # run_ecg exits with STALL_EXIT_CODE so a supervisor sees that the run ended short of its target.
+    # false = the remaining actions run on the basis reached. Default true.
+    stall_stop::Bool = true
+    #
+    # Dead-function guard. The weight of function i in the target state is w_i = |c_i (S c)_i|, with c the S-normalized
+    # eigenvector of the lowest root (c'Sc = 1: the signed terms c_i (S c)_i sum to 1). A function the state does not use,
+    # very tight in one direction and very diffuse in another (a "needle"), or extremely diffuse, keeps lambda_min(S) and
+    # the pair overlaps clean while it inflates the spectrum of (H, S) so far that a Float64 solve loses digits. In the
+    # deposited bases such functions carry 3e-18 or less and every useful function 1e-9 or more, so 1e-12 is a pathology
+    # detector, not a margin.
+    # If min_state_weight > 0 then a basis-enlargement draw in which a drawn function's weight is below it is rejected,
+    # and so is an optimization step (OPT_CYCLE) that drives the optimized function's weight below it. CHECK reports the
+    # lightest function and its weight either way. Default 1e-12; 0 turns it off.
+    min_state_weight::Float64 = 1.0e-12
+    #
     # If nlp_threshold > 0 then a generated function is rejected if the maximum magnitude of the non-linear basis set parameters
-    # exceeds this threshold
+    # exceeds this threshold, and so is an optimization step that takes the optimized function past it
     nlp_threshold::Float64 = 0.25E+02
+    #
+    # Warn (console and trace) when the largest magnitude of a basis parameter reaches this fraction of nlp_threshold:
+    # at each status print and at the end of each OPT_CYCLE cycle. A basis enlargement refuses every candidate above
+    # nlp_threshold and an optimization cycle rejects every step above it. 0 = no warning; no warning either when
+    # nlp_threshold is 0. The warning changes nothing else.
+    nlp_cap_warn_frac::Float64 = 0.98
     #
     # If dist_diagH_threshold > 0 then a generated function is rejected if the distance with any accepted functions is below this threshold
     dist_diagH_threshold::Float64 = 0.0
@@ -144,9 +179,15 @@ Base.@kwdef mutable struct Init_param
     coeff_ramp_tol::Float64 = 0.0
     #
     # If true, optim_nlp passes an analytic energy gradient (loss_grad!) to Optim instead of relying on Optim's
-    # finite-difference gradient. Requires a matelem that returns correct Dk (e.g. ECG_Matelem_N_Pvec_AD.jl).
+    # finite-difference gradient. Requires a matelem that returns correct Dk (the nitrogen ones, e.g. ECG_Matelem_N_Pvec.jl).
     # Default false keeps the finite-difference path unchanged.
     analytic_grad::Bool = false
+    #
+    # If true, each energy evaluation of optim_nlp rebuilds only the row and the column of H and S of the function being
+    # optimized (O(K) matrix elements instead of O(K^2)); the other elements keep their values, which are those of a full
+    # build. Not used under symmetry-term truncation (coeff_threshold > 0) or with compute_H_S_method = "symmetry terms".
+    # false rebuilds the whole matrices at every evaluation.
+    row_update::Bool = true
     #
     #---------------------------------------------------------------------------------------------------------------
     # The following parameters are written into file Glob_Param.txt and read by Fortran program module globvars.f90
@@ -166,6 +207,10 @@ end
 
 # Create param0 an instance of the Init_param structure
 param0 = Init_param()
+
+# STALL_EXIT_CODE: the run stopped because an action ended short of its target (param0.stall_stop); the files hold the
+# basis reached. Distinct from success (0) and failure (1). An interactive caller (a notebook kernel) is not ended.
+const STALL_EXIT_CODE = 43
 
 YOperatorStringLength = 100
 
@@ -189,10 +234,10 @@ overlap_Skl = true
 # [Muolo] A.1.1 Overlap integral
 
 # In ECG_Matelem_RGL0
-# Skl = PI^(3.0*n/2.0)/det_tAkl*sqrt(det_tAkl)
+# Skl = PI^(3.0*n/2.0)/(det_tAkl*sqrt(det_tAkl))
 
 # In ECG_Matelem_CGL0
-# Skl = PI^(3.0*n/2.0)/det_tCkl*sqrt(det_tCkl)
+# Skl = PI^(3.0*n/2.0)/(det_tCkl*sqrt(det_tCkl))
 #----------------------------------------------
 
 #------------------------------------------------------------------------------

@@ -77,7 +77,8 @@
             "nlp0": false,
             "ntrials": 9,
             "seed": null,
-            "solver_type": "G"
+            "solver_type": "G",
+            "optim_time_limit": 360.0
         },
         {
             "Kstart": 1,

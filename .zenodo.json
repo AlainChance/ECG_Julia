@@ -1,9 +1,9 @@
 {
     "upload_type": "software",
     "title": "ECG_Julia: An open, modular Julia implementation of the explicitly correlated Gaussian (ECG) method",
-    "description": "Open, modular implementation in the Julia programming language of the variational method of explicitly correlated Gaussians (ECGs) for non-relativistic, finite-nuclear-mass atomic and molecular bound-state calculations, including fully non-Born-Oppenheimer (non-BO) calculations in which nuclei and electrons are treated on the same footing. See the accompanying paper (related identifier below) and the repository README.",
+    "description": "Open, modular implementation in the Julia programming language of the variational method of explicitly correlated Gaussians (ECGs) for non-relativistic, finite-nuclear-mass atomic and molecular bound-state calculations, including fully non-Born-Oppenheimer (non-BO) calculations in which nuclei and electrons are treated on the same footing. See the accompanying paper (related identifier below) and the repository README. Version 1.1.0 is a new release: corrected lithium examples, input-file handling, the inverse-iteration solver, optimization and complex-Gaussian numerics, and new checks on basis growth (floors on the smallest eigenvalue of the normalized overlap matrix, a floor on the weight of each function in the state, and a stop when the basis can no longer grow), and an installation check (tools/env_check.sh) that recomputes four example bases; the changes are listed in CHANGELOG.md.",
     "license": "MIT",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "creators": [
         {
             "name": "Chancé, Alain",

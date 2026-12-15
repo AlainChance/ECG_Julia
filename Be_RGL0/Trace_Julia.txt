@@ -1,0 +1,3466 @@
+
+compute H_S method: basis terms,  Matrix Elements method: RGL0
+
+Use GSEPIIS: false
+Run Fortran program: false
+seed: 1013
+Julia Machine epsilon, _EPS: 2.220446049250313e-16
+Print eigenvectors: true
+
+Maximum allowed overlap between functions: 0.98
+Maximum allowed value of non-linear basis set parameters: 50.0
+No minimum threshold defined for distance between diagonal elements of the Hamiltonian matrix H
+Setting minimum allowed distance between functions to: 2.22E-13
+
+Target energy: -14.667356508
+YOperatorStringLength: 100
+Gradient booleans: grad_k: false grad_l: false
+Boolean param0.nlp0: true
+Symmetry-term truncation, coeff_threshold: 0.0 (off - full operator throughout)
+
+Reading parameters from ECG_Param.param0
+Number of particles, npart: 5
+Current basis size, cbs: 3
+Number of terms in the simplified Y^{+}Y operator, NumYHYTerms: 24
+Approximate energy, ApproxEnergy: -14.667356508
+Target energy, TargetEnergy: -14.667356508
+Number of non-linear parameters per basis function, npt: 10
+
+Read_inout - Reading parameters from file: inout.txt
+
+PARTICLES - Number of particles, npart: 5
+Number of pseudo particles, n: 4
+Number of independent parameters in a symmetric matrix of size (4x4): 10
+Number of non-linear parameters per basis function, npt: 10
+
+BASIS_SIZE -  Current basis size, cbs: 0
+Creating an action item to replace 3 non-linear parameters
+
+MASSES
+5-element Vector{Float64}:
+ 16424.2055
+     1.0
+     1.0
+     1.0
+     1.0 
+
+Writing Mass data into file: Mass.txt
+
+Writing PseudoCharge data into file: PseudoCharge.txt
+
+CHARGES
+PseudoCharge: 
+1: 4.0
+
+SYMMETRY - YOperatorString: (1-P24)(1-P35)(1+P23)(1+P45)
+
+CURRENT_ENERGY - CurrEnergy: 9.434936015600945
+
+WHICH_EIGENVALUE - WhichEigenvalue: 1
+
+EIGVAL_TOLERANCE - EigvalTol: 1.0001e-11
+
+INVITPARAMETER - InvitParameter: 1.1
+
+GENERATOR_PARAM - RG: [0.7, 11.0, 32.5]
+
+Setting up basis set of size cbs = 3 with trial non-linear basis set parameters
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+do_action - Added action check of the accuracy of the eigenvalues and eigenvectors
+
+Action list
+ BASIS_REPL G 1 3 1 10 1013 1 3.90
+ BASIS_ENL G 5 1 1 2000 0.98 2.00 1013 1 3.90
+ OPT_CYCLE G 1 5 1 1 2 400 0.98 2.00 1
+ BASIS_ENL G 6 1 1 2000 0.98 2.00 1013 1 3.90
+ BASIS_ENL G 7 1 1 2000 0.98 2.00 1013 1 3.90
+ BASIS_ENL G 8 1 1 2000 0.98 2.00 1013 1 3.90
+ BASIS_ENL G 9 1 1 2000 0.98 2.00 1013 1 3.90
+ BASIS_ENL G 10 1 1 2000 0.98 2.00 1013 1 3.90
+ OPT_CYCLE G 1 10 1 1 1 400 0.98 2.00 1
+ BASIS_ENL G 11 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 12 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 13 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 14 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 15 1 1 2000 0.98 2.00 4444 1 3.90
+ OPT_CYCLE G 1 15 1 1 1 400 0.98 2.00 1
+ BASIS_ENL G 16 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 17 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 18 1 1 2000 0.98 2.00 1234 1 3.90
+ BASIS_ENL G 19 1 1 2000 0.98 2.00 1234 1 3.90
+ BASIS_ENL G 20 1 1 2000 0.98 2.00 1234 1 3.90
+ OPT_CYCLE G 1 20 1 1 1 400 0.98 2.00 1
+ BASIS_ENL G 21 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 22 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 23 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 24 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 25 1 1 2000 0.98 2.00 4444 1 3.90
+ OPT_CYCLE G 1 15 1 1 1 400 0.98 2.00 1
+ BASIS_ENL G 26 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 27 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 28 1 1 2000 0.98 2.00 1234 1 3.90
+ BASIS_ENL G 29 1 1 2000 0.98 2.00 1234 1 3.90
+ BASIS_ENL G 30 1 1 2000 0.98 2.00 1234 1 3.90
+ OPT_CYCLE G 1 30 1 1 1 400 0.98 2.00 1
+ BASIS_ENL G 31 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 32 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 33 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 34 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 35 1 1 2000 0.98 2.00 4444 1 3.90
+ OPT_CYCLE G 1 15 1 1 1 400 0.98 2.00 1
+ BASIS_ENL G 36 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 37 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 38 1 1 2000 0.98 2.00 1234 1 3.90
+ BASIS_ENL G 39 1 1 2000 0.98 2.00 1234 1 3.90
+ BASIS_ENL G 40 1 1 2000 0.98 2.00 1234 1 3.90
+ OPT_CYCLE G 1 40 1 1 1 400 0.98 2.00 1
+ BASIS_ENL G 41 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 42 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 43 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 44 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 45 1 1 2000 0.98 2.00 4444 1 3.90
+ OPT_CYCLE G 1 45 1 1 1 400 0.98 2.00 1
+ BASIS_ENL G 46 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 47 1 1 2000 0.98 2.00 4444 1 3.90
+ BASIS_ENL G 48 1 1 2000 0.98 2.00 1234 1 3.90
+ BASIS_ENL G 49 1 1 2000 0.98 2.00 1234 1 3.90
+ BASIS_ENL G 50 1 1 2000 0.98 2.00 1234 1 3.90
+ OPT_CYCLE G 1 50 1 1 1 400 0.98 2.00 1
+ CHECK
+
+History current
+ 3 9.4349360156009450E+00 1 1 1
+
+History
+ 1 9.4349360156009450E+00 1 1 1
+ 2 9.4349360156009450E+00 1 1 1
+ 3 9.4349360156009450E+00 1 1 1
+
+data_init - using 58 action(s) from ecg_config.json (overriding the inout.txt script)
+
+setup_nlp - Randomly selecting 3 basis functions with seed: 1013
+
+Mass
+[16424.2055, 1.0, 1.0, 1.0, 1.0]
+
+MassMatrix - Reduced Mass matrix
+4×4 Matrix{Float64}:
+ 0.50003     3.04429e-5  3.04429e-5  3.04429e-5
+ 3.04429e-5  0.50003     3.04429e-5  3.04429e-5
+ 3.04429e-5  3.04429e-5  0.50003     3.04429e-5
+ 3.04429e-5  3.04429e-5  3.04429e-5  0.50003
+PseudoCharge0: 4.0
+PseudoCharge: [-1.0, -1.0, -1.0, -1.0]
+ 
+
+data_init - Y operator files YCoeff.txt, YMatr.txt, YHYCoeff.txt, YHYMatr.txt not found - computing Y / Y†Y operator terms with module SymmetryOperators
+data_init - computed NumYTerms: 16, NumYHYTerms: 24
+
+Symmetry operator: every term preserves masses and charges
+
+PP[:,1]
+[4, 3, 2, 1, 4, 3, 2, 1]
+Using matrix-element module ECG_Matelem_RGL0
+do_action - enl_draw_lambda_min_floor 0.0001   ON: BASIS_ENL refuses an energy-lowering candidate when lambda_min(S) of the enlarged basis is at or below it (S normalized)
+do_action - opt_lambda_min_floor      0.0001   ON: OPT_CYCLE refuses an energy-lowering step that leaves lambda_min(S) below it (S normalized)
+do_action - min_state_weight          1.0e-12  ON: BASIS_ENL and OPT_CYCLE refuse a function whose weight in the state is below it
+
+compute H_S method: basis terms  Matrix Elements method: RGL0
+Current basis size: 3
+Current energy: 0.0 InvitParameter: 1.1 Approximate energy: -14.667356508 Eigen value tolerance: 1.0001e-11
+grad_k: false
+
+k   l          HSum                      Ssum                     Elapsed(s)
+1   1    500.64492818458405        22.444685509559058             0.58
+2   2    267.9198414529976        17.64507586289231             0.73
+2   1    -8.486575374188591        1.8285309565934846             0.73
+3   3    556.1699023051434        16.000010656040306             0.73
+3   2    -7.485297936808313e-5        6.131248364643887e-6             0.73
+3   1    -2.692257879268839e-5        6.433791948945754e-6             0.73
+
+Elapsed(s): 0.73
+
+Hamiltonian matrix H
+3×3 Matrix{Float64}:
+ 22.3057      -0.426446    -1.42069e-6
+ -0.426446    15.1838      -4.45489e-6
+ -1.42069e-6  -4.45489e-6  34.7606 
+
+Overlap matrix S
+3×3 Matrix{Float64}:
+ 1.0         0.0918827   3.39508e-7
+ 0.0918827   1.0         3.64903e-7
+ 3.39508e-7  3.64903e-7  1.0 
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+do_action - updating last item in history with current energy: 14.762449889279445
+
+Current energy: 14.762449889279445 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.35E+00 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 2.83E+00 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 5.24E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[2,1] is maximum overlap 9.19e-02
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(1, 2) 0.31928542223259887
+(1, 3) 0.35830436462278414
+(2, 3) 0.5631884265090142
+
+Sorted distances between functions
+(2, 3) 3.3997781512313283
+(1, 2) 7.8010176534256885
+(1, 3) 8.530805538520447
+
+Replacing basis from 1 to 3, seed: 1013
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 1 to 3 Max energy evaluation: 10 seed: 1013
+
+Current energy: 14.762449889279445 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.35E+00 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 2.83E+00 Non-linear basis set parameter threshold: 50.0
+
+stoch_nlp did not find a function that lowers the energy
+
+do_basis_enl - Enlarging basis from 3 to 5 seed: 1013
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 4 to 5 Max energy evaluation: 2000 seed: 1013
+
+Current energy: 14.762449889279445 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 3.29E+00 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 2.83E+00 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+4         14.762442388919373
+5         14.046853287656822
+9         11.41690498741556
+11         9.907453346733144
+26         4.180886091169232
+31         2.2438095012279344
+219         -0.3118872208346642
+235         -1.3820851325985237
+
+stoch_nlp - 6 energy-lowering candidate(s) refused: a drawn function's weight in the state below min_state_weight 1.0e-12
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Hamiltonian matrix H
+5×5 Matrix{Float64}:
+ 22.3057      -0.426446    -1.42069e-6  -0.745357    -2.69517e-6
+ -0.426446    15.1838      -4.45489e-6  -0.851905    -7.83842e-6
+ -1.42069e-6  -4.45489e-6  34.7606      -1.42001e-5   2.87138e-5
+ -0.745357    -0.851905    -1.42001e-5  -1.32972     -2.465e-5
+ -2.69517e-6  -7.83842e-6   2.87138e-5  -2.465e-5    34.3279 
+
+Overlap matrix S
+5×5 Matrix{Float64}:
+ 1.0         0.0918827   3.39508e-7  0.0825104   6.24715e-7
+ 0.0918827   1.0         3.64903e-7  0.0670261   6.59568e-7
+ 3.39508e-7  3.64903e-7  1.0         7.5631e-7   1.36409e-5
+ 0.0825104   0.0670261   7.5631e-7   1.0         1.31802e-6
+ 6.24715e-7  6.59568e-7  1.36409e-5  1.31802e-6  1.0 
+
+Current energy: -1.3820851325985237 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.39E+00 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 2.83E+00 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 4.20E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[2,1] is maximum overlap 9.19e-02
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(1, 2) 0.31928542223259887
+(1, 5) 0.3502166797801646
+(1, 3) 0.35830436462278414
+(2, 5) 0.5576830215362547
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 4) 2.360407319870206
+(2, 5) 3.392442068306436
+(2, 3) 3.3997781512313283
+(2, 4) 6.446084736912724
+
+Eigenvalues that satisfy real(Evalues) < 0
+1-element Vector{Float64}:
+ -1.3820851325985237 
+
+Energy of the ground state and first excited states
+1-element Vector{Float64}:
+ -1.3820851325985237 
+
+Eigenvectors matrix of eigenvectors
+5×5 Matrix{Float64}:
+ 0.027051    -0.20368      0.986047     1.16499e-6  -5.92708e-7
+ 0.0460087   -0.962458    -0.289316     1.08723e-6  -6.0049e-7
+ 3.6722e-7   -3.79599e-7   2.56756e-7  -0.00101594   0.999999
+ 0.993159     0.134008    -0.078475     1.74829e-6  -1.00761e-6
+ 6.45208e-7  -7.06159e-7   5.37413e-7  -0.999999    -0.00102958 
+
+do_opt_cycle - 2 cycle(s) over functions 1..5, BFGS budget per function: optim_iter 10, optim_time_limit 15.0 s (OPT_CYCLE does not use MaxEnergyEval)
+
+optim_nlp - Optimizing non linear basis set
+
+optim_nlp - Optimization cycle: 1 out of 2
+Optimized function number   Current Energy      Improvement
+                        1       -12.840282       1.1458e+01
+                        2       -12.840286       3.8561e-06
+                        4       -13.598713       7.5843e-01
+
+optim_nlp - Optimization cycle: 2 out of 2
+Optimized function number   Current Energy      Improvement
+                        1       -13.733623       1.3491e-01
+                        2       -13.733629       5.9204e-06
+                        4       -14.047855       3.1423e-01
+full_rebuild_check (optim_nlp): max_abs_diff 0.000e+00 (H 0.000e+00, S 0.000e+00) between the stored H, S and a full build
+optim_nlp - wall-clock time: 3.99 s
+
+do_basis_enl - Enlarging basis from 5 to 6 seed: 1013
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 6 to 6 Max energy evaluation: 2000 seed: 1013
+
+Current energy: -14.047854868764071 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.75E+00 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 5.84E+00 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.047858464774459
+5         -14.047862283109422
+11         -14.047898789864952
+15         -14.047961028747581
+36         -14.047981895971937
+71         -14.05167107367446
+1133         -14.05176103482213
+1231         -14.053220237692132
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.053220237692132 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.93E+00 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 5.84E+00 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.33E-12 (min_state_weight 1E-12)
+
+S[4,1] is maximum overlap 5.64e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(1, 6) 0.24777688534195233
+(2, 5) 0.6312632802081186
+(2, 3) 0.6358528507415221
+(2, 4) 0.8737661074336346
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(2, 5) 3.4975519935270634
+(2, 3) 3.506201537997557
+(1, 6) 3.5828446039053023
+(2, 6) 4.34046075277248
+
+Eigenvalues that satisfy real(Evalues) < 0
+2-element Vector{Float64}:
+ -14.053220237692132
+  -8.771880449587309 
+
+Energy of the ground state and first excited states
+2-element Vector{Float64}:
+ -14.053220237692132
+  -8.771880449587309 
+
+do_basis_enl - Enlarging basis from 6 to 7 seed: 1013
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 7 to 7 Max energy evaluation: 2000 seed: 1013
+
+Current energy: -14.053220237692132 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.93E+00 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 5.84E+00 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.053223807029667
+14         -14.053523479660221
+66         -14.05389836641956
+84         -14.054009255866838
+173         -14.054684225101566
+343         -14.054869843561045
+615         -14.058689822048493
+689         -14.05868988260617
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.05868988260617 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.60E+01 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 5.84E+00 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.35E-12 (min_state_weight 1E-12)
+
+S[4,1] is maximum overlap 5.64e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(4, 7) 0.031845139556032
+(1, 6) 0.24777688534195233
+(2, 5) 0.6312632802081186
+(2, 3) 0.6358528507415221
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(4, 7) 2.7189474647151477
+(2, 5) 3.4975519935270634
+(2, 3) 3.506201537997557
+(1, 7) 3.558601606318466
+
+Eigenvalues that satisfy real(Evalues) < 0
+2-element Vector{Float64}:
+ -14.05868988260617
+  -8.777254858712327 
+
+Energy of the ground state and first excited states
+2-element Vector{Float64}:
+ -14.05868988260617
+  -8.777254858712327 
+
+do_basis_enl - Enlarging basis from 7 to 8 seed: 1013
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 8 to 8 Max energy evaluation: 2000 seed: 1013
+
+Current energy: -14.05868988260617 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.60E+01 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 5.84E+00 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.058693399791618
+11         -14.058697712403989
+15         -14.058710201712628
+22         -14.059317448620034
+71         -14.060679759622703
+615         -14.061622275785973
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.061622275785973 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.71E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 5.84E+00 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.39E-12 (min_state_weight 1E-12)
+
+S[4,1] is maximum overlap 5.64e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(4, 7) 0.031845139556032
+(1, 6) 0.24777688534195233
+(6, 8) 0.5215919999387192
+(2, 5) 0.6312632802081186
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 8) 2.6283271804916377
+(4, 7) 2.7189474647151477
+(2, 5) 3.4975519935270634
+(2, 3) 3.506201537997557
+
+Eigenvalues that satisfy real(Evalues) < 0
+2-element Vector{Float64}:
+ -14.061622275785973
+  -9.173905534000742 
+
+Energy of the ground state and first excited states
+2-element Vector{Float64}:
+ -14.061622275785973
+  -9.173905534000742 
+
+do_basis_enl - Enlarging basis from 8 to 9 seed: 1013
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 9 to 9 Max energy evaluation: 2000 seed: 1013
+
+Current energy: -14.061622275785973 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.71E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 5.84E+00 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.061625612363272
+3         -14.061626252530251
+9         -14.06167795813612
+15         -14.061681012308636
+25         -14.061793658220617
+45         -14.062009147276552
+52         -14.062417550729899
+71         -14.063263154449002
+1317         -14.064141759431237
+1916         -14.068358341264613
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.068358341264613 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 3.82E+01 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 5.84E+00 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.38E-12 (min_state_weight 1E-12)
+
+S[9,1] is maximum overlap 6.04e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(4, 7) 0.031845139556032
+(8, 9) 0.18453362963734468
+(1, 6) 0.24777688534195233
+(6, 9) 0.41333203005229685
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 2.3949659858804564
+(1, 8) 2.6283271804916377
+(4, 7) 2.7189474647151477
+(8, 9) 3.168873447758771
+
+Eigenvalues that satisfy real(Evalues) < 0
+3-element Vector{Float64}:
+ -14.068358341264613
+  -9.175207323626683
+  -2.3305168262917655 
+
+Energy of the ground state and first excited states
+3-element Vector{Float64}:
+ -14.068358341264613
+  -9.175207323626683
+  -2.3305168262917655 
+
+do_basis_enl - Enlarging basis from 9 to 10 seed: 1013
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 10 to 10 Max energy evaluation: 2000 seed: 1013
+
+Current energy: -14.068358341264613 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 3.82E+01 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 5.84E+00 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.068361288055257
+3         -14.068362756953707
+8         -14.0687361629866
+76         -14.068812092281425
+285         -14.070069643010722
+1456         -14.071413513369388
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.071413513369388 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.73E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 5.84E+00 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 2.24E-12 (min_state_weight 1E-12)
+
+S[9,1] is maximum overlap 6.04e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(4, 7) 0.031845139556032
+(8, 9) 0.18453362963734468
+(1, 6) 0.24777688534195233
+(6, 9) 0.41333203005229685
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(7, 10) 1.7145095413378444
+(1, 9) 2.3949659858804564
+(1, 8) 2.6283271804916377
+(4, 7) 2.7189474647151477
+
+Eigenvalues that satisfy real(Evalues) < 0
+3-element Vector{Float64}:
+ -14.071413513369388
+  -9.241418586676074
+  -2.4574558816725975 
+
+Energy of the ground state and first excited states
+3-element Vector{Float64}:
+ -14.071413513369388
+  -9.241418586676074
+  -2.4574558816725975 
+
+do_opt_cycle - 1 cycle(s) over functions 1..10, BFGS budget per function: optim_iter 10, optim_time_limit 15.0 s (OPT_CYCLE does not use MaxEnergyEval)
+
+optim_nlp - Optimizing non linear basis set
+
+optim_nlp - Optimization cycle: 1 out of 1
+Optimized function number   Current Energy      Improvement
+                        1       -14.099628       2.8214e-02
+                        2       -14.099640       1.2526e-05
+                        4       -14.126508       2.6867e-02
+                        6       -14.161792       3.5284e-02
+                        7       -14.170857       9.0657e-03
+                        8       -14.171651       7.9355e-04
+                        9       -14.173624       1.9733e-03
+                       10       -14.175212       1.5876e-03
+full_rebuild_check (optim_nlp): max_abs_diff 0.000e+00 (H 0.000e+00, S 0.000e+00) between the stored H, S and a full build
+optim_nlp - wall-clock time: 4.89 s
+
+do_basis_enl - Enlarging basis from 10 to 11 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 11 to 11 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.175211688310128 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 4.46E+01 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 5.96E+00 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.175212104960895
+5         -14.175213361835564
+7         -14.175216773783877
+8         -14.175358682762049
+113         -14.175401688040374
+616         -14.175442149168981
+657         -14.175647448863346
+779         -14.176306339920416
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.176306339920416 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 4.69E+01 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 5.96E+00 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 3.00E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[7,6] is maximum overlap 7.80e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(6, 9) 0.004841838126482901
+(3, 5) 0.012446741230420165
+(2, 10) 0.1142500331565393
+(3, 11) 0.11627658232128797
+(5, 11) 0.1272760590203974
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 2.066307610582551
+(7, 10) 2.095678791411213
+(1, 8) 2.5751312905607504
+(4, 7) 2.9451588211431075
+
+Eigenvalues that satisfy real(Evalues) < 0
+2-element Vector{Float64}:
+ -14.176306339920416
+  -3.2886133341783776 
+
+Energy of the ground state and first excited states
+2-element Vector{Float64}:
+ -14.176306339920416
+  -3.2886133341783776 
+
+do_basis_enl - Enlarging basis from 11 to 12 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 12 to 12 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.176306339920416 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 4.69E+01 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 5.96E+00 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.176306727559567
+3         -14.176306729816615
+5         -14.176312002016713
+7         -14.176315026911997
+8         -14.176471890067601
+10         -14.176565422601652
+27         -14.176609784625262
+225         -14.176967838048368
+1386         -14.177532281005774
+1678         -14.177662624462815
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.177662624462815 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 5.55E+01 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 8.56E+00 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 3.01E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[7,6] is maximum overlap 7.80e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(6, 9) 0.004841838126482901
+(3, 5) 0.012446741230420165
+(2, 10) 0.1142500331565393
+(3, 11) 0.11627658232128797
+(5, 11) 0.1272760590203974
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 2.066307610582551
+(7, 10) 2.095678791411213
+(1, 8) 2.5751312905607504
+(4, 7) 2.9451588211431075
+
+Eigenvalues that satisfy real(Evalues) < 0
+2-element Vector{Float64}:
+ -14.177662624462815
+  -3.2906465821722928 
+
+Energy of the ground state and first excited states
+2-element Vector{Float64}:
+ -14.177662624462815
+  -3.2906465821722928 
+
+do_basis_enl - Enlarging basis from 12 to 13 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 13 to 13 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.177662624462815 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 5.55E+01 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 8.56E+00 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.177663014945642
+3         -14.177663043582054
+5         -14.177674524732746
+8         -14.177834017498084
+10         -14.177922766726972
+109         -14.179636171332184
+1246         -14.180007517047311
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.180007517047311 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.58E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.03E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 3.10E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[7,6] is maximum overlap 7.80e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(6, 9) 0.004841838126482901
+(3, 5) 0.012446741230420165
+(2, 10) 0.1142500331565393
+(3, 11) 0.11627658232128797
+(5, 11) 0.1272760590203974
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 2.066307610582551
+(7, 10) 2.095678791411213
+(1, 8) 2.5751312905607504
+(4, 7) 2.9451588211431075
+
+Eigenvalues that satisfy real(Evalues) < 0
+2-element Vector{Float64}:
+ -14.180007517047311
+  -3.3006969695473045 
+
+Energy of the ground state and first excited states
+2-element Vector{Float64}:
+ -14.180007517047311
+  -3.3006969695473045 
+
+do_basis_enl - Enlarging basis from 13 to 14 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 14 to 14 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.180007517047311 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.58E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.03E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.18000791531863
+5         -14.180015285798051
+8         -14.180169506104725
+10         -14.180262358280455
+24         -14.181004499433312
+838         -14.183039443799242
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.183039443799242 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.77E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.05E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.93E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[7,6] is maximum overlap 7.80e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(6, 9) 0.004841838126482901
+(3, 5) 0.012446741230420165
+(12, 14) 0.07317103587597638
+(2, 10) 0.1142500331565393
+(3, 11) 0.11627658232128797
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 2.066307610582551
+(7, 10) 2.095678791411213
+(1, 8) 2.5751312905607504
+(4, 7) 2.9451588211431075
+
+Eigenvalues that satisfy real(Evalues) < 0
+2-element Vector{Float64}:
+ -14.183039443799242
+  -3.317032316994824 
+
+Energy of the ground state and first excited states
+2-element Vector{Float64}:
+ -14.183039443799242
+  -3.317032316994824 
+
+do_basis_enl - Enlarging basis from 14 to 15 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 15 to 15 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.183039443799242 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.77E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.05E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.183039816605804
+3         -14.183039891432804
+5         -14.183044688131867
+7         -14.183046142610648
+8         -14.18321338002976
+10         -14.183729747916264
+28         -14.184007816239204
+883         -14.18630443987138
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.18630443987138 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.94E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.18E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.85E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[7,6] is maximum overlap 7.80e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(6, 9) 0.004841838126482901
+(3, 5) 0.012446741230420165
+(12, 14) 0.07317103587597638
+(2, 10) 0.1142500331565393
+(3, 11) 0.11627658232128797
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 2.066307610582551
+(7, 10) 2.095678791411213
+(1, 8) 2.5751312905607504
+(4, 7) 2.9451588211431075
+
+Eigenvalues that satisfy real(Evalues) < 0
+2-element Vector{Float64}:
+ -14.18630443987138
+  -3.317463929082199 
+
+Energy of the ground state and first excited states
+2-element Vector{Float64}:
+ -14.18630443987138
+  -3.317463929082199 
+
+do_opt_cycle - 1 cycle(s) over functions 1..15, BFGS budget per function: optim_iter 10, optim_time_limit 15.0 s (OPT_CYCLE does not use MaxEnergyEval)
+
+optim_nlp - Optimizing non linear basis set
+
+optim_nlp - Optimization cycle: 1 out of 1
+Optimized function number   Current Energy      Improvement
+                        1       -14.211315       2.5010e-02
+                        2       -14.211325       9.9370e-06
+                        4       -14.250754       3.9429e-02
+                        6       -14.261233       1.0479e-02
+                        7       -14.261957       7.2452e-04
+                        8       -14.263243       1.2859e-03
+                        9       -14.265802       2.5585e-03
+                       10       -14.266409       6.0712e-04
+                       11       -14.267147       7.3807e-04
+full_rebuild_check (optim_nlp): max_abs_diff 0.000e+00 (H 0.000e+00, S 0.000e+00) between the stored H, S and a full build
+optim_nlp - wall-clock time: 11.26 s
+
+do_basis_enl - Enlarging basis from 15 to 16 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 16 to 16 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.282370202899806 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 4.93E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.16E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.282370913602675
+6         -14.28237458605105
+8         -14.282381265890661
+10         -14.282425649392644
+14         -14.282580301358058
+182         -14.282725255491897
+573         -14.28302223887871
+620         -14.28373906185988
+744         -14.287922373135702
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.287922373135702 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 4.93E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.16E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.77E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[14,13] is maximum overlap 7.99e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(7, 10) 0.03901259554108931
+(6, 9) 0.04905909990074007
+(8, 9) 0.06478616552320592
+(12, 14) 0.06523910346539452
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 16) 1.839013768404914
+(7, 10) 1.8614009899694888
+(1, 9) 1.8647559502098847
+(9, 16) 2.056009184113804
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.287922373135702
+  -9.320128641614941
+  -6.32664942843424
+  -1.602080414012515
+  -0.5025056479510774 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.287922373135702
+  -9.320128641614941
+  -6.32664942843424
+  -1.602080414012515
+  -0.5025056479510774 
+
+do_basis_enl - Enlarging basis from 16 to 17 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 17 to 17 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.287922373135702 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 4.93E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.16E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.287923107433643
+6         -14.287926205266842
+8         -14.28793306899856
+10         -14.287969788922313
+14         -14.288131765823177
+268         -14.288746711747102
+1606         -14.289622349990994
+1645         -14.289627835600069
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.289627835600069 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 5.08E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.24E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.08E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[14,13] is maximum overlap 7.99e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(13, 17) 0.03009625464015744
+(7, 10) 0.03901259554108931
+(6, 9) 0.04905909990074007
+(8, 9) 0.06478616552320592
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 16) 1.839013768404914
+(7, 10) 1.8614009899694888
+(1, 9) 1.8647559502098847
+(9, 16) 2.056009184113804
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.289627835600069
+  -9.320446838743342
+  -6.328017382537081
+  -1.633575690554513
+  -0.5043584204433031 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.289627835600069
+  -9.320446838743342
+  -6.328017382537081
+  -1.633575690554513
+  -0.5043584204433031 
+
+do_basis_enl - Enlarging basis from 17 to 18 seed: 1234
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 18 to 18 Max energy evaluation: 2000 seed: 1234
+
+Current energy: -14.289627835600069 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 5.08E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.24E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.289627916007204
+3         -14.289646460216273
+7         -14.289651645094445
+12         -14.28972556212505
+21         -14.289879363757295
+197         -14.290287548450463
+1040         -14.290305700092896
+1294         -14.290341028178302
+1310         -14.29164303816977
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.29164303816977 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 5.21E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.24E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 8.98E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[14,13] is maximum overlap 7.99e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(13, 17) 0.03009625464015744
+(7, 10) 0.03901259554108931
+(6, 9) 0.04905909990074007
+(8, 9) 0.06478616552320592
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 16) 1.839013768404914
+(7, 10) 1.8614009899694888
+(1, 9) 1.8647559502098847
+(9, 16) 2.056009184113804
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.29164303816977
+  -9.323066099073232
+  -6.3289148950098
+  -1.6496818824948596
+  -0.5068539193139058 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.29164303816977
+  -9.323066099073232
+  -6.3289148950098
+  -1.6496818824948596
+  -0.5068539193139058 
+
+do_basis_enl - Enlarging basis from 18 to 19 seed: 1234
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 19 to 19 Max energy evaluation: 2000 seed: 1234
+
+Current energy: -14.29164303816977 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 5.21E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.24E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.291643105765766
+3         -14.291664026017564
+7         -14.29166622544284
+12         -14.291689728790235
+22         -14.291794355151772
+106         -14.291804807117572
+130         -14.29243609850954
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.29243609850954 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 5.66E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.32E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.10E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[14,13] is maximum overlap 7.99e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(13, 17) 0.03009625464015744
+(15, 19) 0.03661500536680606
+(7, 10) 0.03901259554108931
+(6, 9) 0.04905909990074007
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 16) 1.839013768404914
+(7, 10) 1.8614009899694888
+(1, 9) 1.8647559502098847
+(9, 16) 2.056009184113804
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.29243609850954
+  -9.355821775568328
+  -6.329335204692534
+  -1.6581455841495647
+  -0.5379485310196598 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.29243609850954
+  -9.355821775568328
+  -6.329335204692534
+  -1.6581455841495647
+  -0.5379485310196598 
+
+do_basis_enl - Enlarging basis from 19 to 20 seed: 1234
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 20 to 20 Max energy evaluation: 2000 seed: 1234
+
+Current energy: -14.29243609850954 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 5.66E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.32E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.292436164639339
+3         -14.292454950580606
+7         -14.292463371770861
+12         -14.29257786770171
+36         -14.292679859942096
+58         -14.292705641172052
+156         -14.292734702158459
+198         -14.293150674489167
+458         -14.294051916863655
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.294051916863655 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 5.04E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.32E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.18E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[14,13] is maximum overlap 7.99e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(13, 17) 0.03009625464015744
+(13, 20) 0.03641569491528996
+(15, 19) 0.03661500536680606
+(7, 10) 0.03901259554108931
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 16) 1.839013768404914
+(7, 10) 1.8614009899694888
+(1, 9) 1.8647559502098847
+(19, 20) 1.9337378791551774
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.294051916863655
+  -9.357012812927474
+  -6.3293464940799025
+  -1.663721918013895
+  -0.5424676157513372 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.294051916863655
+  -9.357012812927474
+  -6.3293464940799025
+  -1.663721918013895
+  -0.5424676157513372 
+
+do_opt_cycle - 1 cycle(s) over functions 1..20, BFGS budget per function: optim_iter 10, optim_time_limit 15.0 s (OPT_CYCLE does not use MaxEnergyEval)
+
+optim_nlp - Optimizing non linear basis set
+
+optim_nlp - Optimization cycle: 1 out of 1
+Optimized function number   Current Energy      Improvement
+                        1       -14.305417       1.1365e-02
+                        2       -14.305430       1.2933e-05
+                        4       -14.314898       9.4685e-03
+                        6       -14.324943       1.0045e-02
+                        7       -14.326053       1.1103e-03
+                        8       -14.328303       2.2492e-03
+                        9       -14.351478       2.3175e-02
+                       10       -14.352621       1.1426e-03
+                       11       -14.353510       8.8987e-04
+                       20       -14.382378       3.3167e-04
+full_rebuild_check (optim_nlp): max_abs_diff 0.000e+00 (H 0.000e+00, S 0.000e+00) between the stored H, S and a full build
+optim_nlp - wall-clock time: 20.69 s
+
+do_basis_enl - Enlarging basis from 20 to 21 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 21 to 21 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.382378323555796 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 3.25E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.33E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.382380896604486
+5         -14.382387309273165
+8         -14.382603296233416
+82         -14.382724808335835
+504         -14.383872979264593
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.383872979264593 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 3.25E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.33E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.99E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[17,13] is maximum overlap 7.93e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(8, 9) 0.0012199852059889776
+(3, 5) 0.012446741230420165
+(6, 8) 0.02512942204298587
+(6, 9) 0.026318749725847353
+(13, 20) 0.02981609346482982
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(9, 16) 0.8664015394529798
+(1, 9) 1.2584326833740218
+(1, 16) 1.6040888177560477
+(19, 20) 1.8309704935823354
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.383872979264593
+ -12.17770459082915
+  -6.792389358684847
+  -6.093497251466817
+  -1.3457762336093002 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.383872979264593
+ -12.17770459082915
+  -6.792389358684847
+  -6.093497251466817
+  -1.3457762336093002 
+
+do_basis_enl - Enlarging basis from 21 to 22 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 22 to 22 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.383872979264593 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 3.25E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.33E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.383875563841015
+5         -14.383894452731717
+8         -14.384190030801431
+211         -14.384205430878504
+233         -14.384745854191365
+805         -14.384977701441864
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.384977701441864 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.46E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.42E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.79E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[17,13] is maximum overlap 7.93e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(8, 9) 0.0012199852059889776
+(3, 5) 0.012446741230420165
+(6, 8) 0.02512942204298587
+(6, 9) 0.026318749725847353
+(13, 20) 0.02981609346482982
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(9, 16) 0.8664015394529798
+(1, 9) 1.2584326833740218
+(1, 16) 1.6040888177560477
+(19, 20) 1.8309704935823354
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.384977701441864
+ -12.177872526811045
+  -6.792389363911333
+  -6.0968887818858875
+  -1.3533858077555645 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.384977701441864
+ -12.177872526811045
+  -6.792389363911333
+  -6.0968887818858875
+  -1.3533858077555645 
+
+do_basis_enl - Enlarging basis from 22 to 23 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 23 to 23 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.384977701441864 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.46E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.42E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.384980256861729
+5         -14.38500008507161
+8         -14.385296525273482
+266         -14.385307020477345
+271         -14.385571788267434
+298         -14.386153460804634
+1240         -14.386448083354832
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.386448083354832 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.47E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.60E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.81E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[17,13] is maximum overlap 7.93e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(8, 9) 0.0012199852059889776
+(3, 5) 0.012446741230420165
+(6, 8) 0.02512942204298587
+(6, 9) 0.026318749725847353
+(13, 20) 0.02981609346482982
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(9, 16) 0.8664015394529798
+(1, 9) 1.2584326833740218
+(1, 16) 1.6040888177560477
+(19, 20) 1.8309704935823354
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.386448083354832
+ -12.177875201634771
+  -6.79249525739903
+  -6.097468030515148
+  -1.356197224134251 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.386448083354832
+ -12.177875201634771
+  -6.79249525739903
+  -6.097468030515148
+  -1.356197224134251 
+
+do_basis_enl - Enlarging basis from 23 to 24 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 24 to 24 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.386448083354832 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.47E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.60E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.38645064896366
+5         -14.386470996325556
+8         -14.386766490880815
+90         -14.38691499345241
+271         -14.386917857238618
+454         -14.387677688741203
+789         -14.387831349731133
+1246         -14.388297270400733
+1270         -14.388859586089701
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.388859586089701 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.50E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.60E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.88E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[17,13] is maximum overlap 7.93e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(8, 9) 0.0012199852059889776
+(3, 5) 0.012446741230420165
+(6, 8) 0.02512942204298587
+(6, 9) 0.026318749725847353
+(13, 20) 0.02981609346482982
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(9, 16) 0.8664015394529798
+(1, 9) 1.2584326833740218
+(1, 16) 1.6040888177560477
+(19, 20) 1.8309704935823354
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.388859586089701
+ -12.264571311782818
+  -6.833008598404985
+  -6.164975726311204
+  -1.3662237375231079 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.388859586089701
+ -12.264571311782818
+  -6.833008598404985
+  -6.164975726311204
+  -1.3662237375231079 
+
+do_basis_enl - Enlarging basis from 24 to 25 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 25 to 25 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.388859586089701 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.50E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.60E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.388861964416563
+5         -14.388885743930853
+8         -14.389235151532423
+23         -14.389308147505934
+43         -14.38934545572361
+188         -14.389429779867172
+616         -14.389580078778987
+872         -14.390228944054128
+1197         -14.391010418505362
+1246         -14.391989590306041
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.391989590306041 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.82E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.60E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 5.50E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[17,13] is maximum overlap 7.93e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(8, 9) 0.0012199852059889776
+(3, 5) 0.012446741230420165
+(6, 8) 0.02512942204298587
+(6, 9) 0.026318749725847353
+(13, 20) 0.02981609346482982
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(9, 16) 0.8664015394529798
+(1, 9) 1.2584326833740218
+(1, 16) 1.6040888177560477
+(19, 20) 1.8309704935823354
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.391989590306041
+ -12.265886932290575
+  -6.833079614732028
+  -6.167208178572164
+  -1.3675582127146084 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.391989590306041
+ -12.265886932290575
+  -6.833079614732028
+  -6.167208178572164
+  -1.3675582127146084 
+
+do_opt_cycle - 1 cycle(s) over functions 1..15, BFGS budget per function: optim_iter 10, optim_time_limit 15.0 s (OPT_CYCLE does not use MaxEnergyEval)
+
+optim_nlp - Optimizing non linear basis set
+
+optim_nlp - Optimization cycle: 1 out of 1
+Optimized function number   Current Energy      Improvement
+                        1       -14.402922       1.0932e-02
+                        2       -14.402953       3.1225e-05
+                        4       -14.415677       1.2724e-02
+                        6       -14.433795       1.8118e-02
+                        7       -14.436471       2.6762e-03
+                        8       -14.442914       6.4431e-03
+                        9       -14.456985       1.4071e-02
+                       10       -14.458355       1.3697e-03
+                       11       -14.459204       8.4835e-04
+full_rebuild_check (optim_nlp): max_abs_diff 0.000e+00 (H 0.000e+00, S 0.000e+00) between the stored H, S and a full build
+optim_nlp - wall-clock time: 16.20 s
+
+do_basis_enl - Enlarging basis from 25 to 26 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 26 to 26 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.493539081651429 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 8.80E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.60E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.49354293143952
+3         -14.493543563743374
+6         -14.493547605449539
+7         -14.49355253484286
+8         -14.493719941372678
+16         -14.493767639897138
+102         -14.49563583459213
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.49563583459213 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 8.78E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.84E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.12E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[9,1] is maximum overlap 7.92e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(13, 20) 0.03161666480806846
+(13, 17) 0.03592840967401006
+(14, 17) 0.03892011779936241
+(5, 11) 0.043095952072547565
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.0075525187868903
+(9, 16) 1.1221577823641466
+(1, 8) 1.4319897174165515
+(1, 16) 1.6444905238521537
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.49563583459213
+ -13.132943908473157
+  -7.368579834223134
+  -5.675725915343731
+  -3.9922627072329027 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.49563583459213
+ -13.132943908473157
+  -7.368579834223134
+  -5.675725915343731
+  -3.9922627072329027 
+
+do_basis_enl - Enlarging basis from 26 to 27 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 27 to 27 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.49563583459213 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 8.78E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.84E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.495639648311492
+3         -14.495640167786233
+5         -14.495642770176566
+6         -14.49564673279103
+7         -14.495650294736333
+8         -14.495813669229591
+16         -14.49582927035462
+146         -14.495868025437368
+208         -14.49589049667569
+255         -14.495903250026435
+400         -14.496573134647564
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.496573134647564 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.24E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.84E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.15E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[9,1] is maximum overlap 7.92e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(13, 20) 0.03161666480806846
+(13, 17) 0.03592840967401006
+(14, 17) 0.03892011779936241
+(5, 11) 0.043095952072547565
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.0075525187868903
+(9, 16) 1.1221577823641466
+(1, 8) 1.4319897174165515
+(1, 16) 1.6444905238521537
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.496573134647564
+ -13.150907097478923
+  -7.370154191785527
+  -5.675898767120838
+  -3.9930607990661926 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.496573134647564
+ -13.150907097478923
+  -7.370154191785527
+  -5.675898767120838
+  -3.9930607990661926 
+
+do_basis_enl - Enlarging basis from 27 to 28 seed: 1234
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 28 to 28 Max energy evaluation: 2000 seed: 1234
+
+Current energy: -14.496573134647564 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.24E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.84E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.49657317075557
+3         -14.496574558383202
+6         -14.496586946931854
+8         -14.496587223535224
+10         -14.496654570184722
+12         -14.496660679770212
+16         -14.49668955408135
+48         -14.496700927117114
+78         -14.496781958515617
+97         -14.496990559113954
+304         -14.497020968798337
+341         -14.49718820040083
+498         -14.497506401680948
+538         -14.49772070160185
+1857         -14.498593329306937
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.498593329306937 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.23E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.84E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.12E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[28,21] is maximum overlap 8.51e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(9, 28) 0.023463606755469518
+(13, 20) 0.03161666480806846
+(8, 28) 0.03554987049347983
+(13, 17) 0.03592840967401006
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.0075525187868903
+(9, 16) 1.1221577823641466
+(1, 8) 1.4319897174165515
+(1, 16) 1.6444905238521537
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.498593329306937
+ -13.220457269792746
+ -10.65334850390664
+  -7.061242466923731
+  -4.020250418224717 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.498593329306937
+ -13.220457269792746
+ -10.65334850390664
+  -7.061242466923731
+  -4.020250418224717 
+
+do_basis_enl - Enlarging basis from 28 to 29 seed: 1234
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 29 to 29 Max energy evaluation: 2000 seed: 1234
+
+Current energy: -14.498593329306937 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.23E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.84E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.498593957892819
+6         -14.49861822882107
+10         -14.498666513821199
+12         -14.498673481269252
+29         -14.498782427776982
+71         -14.498831307154916
+183         -14.498973791700616
+390         -14.499159916192346
+1310         -14.49997962524102
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.49997962524102 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.07E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.84E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.12E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[28,21] is maximum overlap 8.51e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(9, 28) 0.023463606755469518
+(13, 20) 0.03161666480806846
+(8, 28) 0.03554987049347983
+(13, 17) 0.03592840967401006
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.0075525187868903
+(9, 16) 1.1221577823641466
+(1, 8) 1.4319897174165515
+(1, 16) 1.6444905238521537
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.49997962524102
+ -13.252772879098012
+ -10.662756626921817
+  -7.061578709072186
+  -4.023495488543229 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.49997962524102
+ -13.252772879098012
+ -10.662756626921817
+  -7.061578709072186
+  -4.023495488543229 
+
+do_basis_enl - Enlarging basis from 29 to 30 seed: 1234
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 30 to 30 Max energy evaluation: 2000 seed: 1234
+
+Current energy: -14.49997962524102 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.07E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.84E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.499980320696473
+3         -14.499981465265813
+6         -14.500003576007495
+10         -14.500033398130173
+12         -14.50004880388147
+29         -14.500174598410002
+162         -14.500212171219188
+231         -14.500257201675417
+266         -14.500676626181471
+396         -14.500819179278055
+687         -14.50145749518571
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.50145749518571 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 9.84E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.84E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.06E-13 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[28,21] is maximum overlap 8.51e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(9, 28) 0.023463606755469518
+(13, 20) 0.03161666480806846
+(8, 28) 0.03554987049347983
+(13, 17) 0.03592840967401006
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.0075525187868903
+(9, 16) 1.1221577823641466
+(1, 8) 1.4319897174165515
+(1, 16) 1.6444905238521537
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.50145749518571
+ -13.27098721020294
+ -10.724458339953777
+  -7.06920131747563
+  -4.028122573468638 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.50145749518571
+ -13.27098721020294
+ -10.724458339953777
+  -7.06920131747563
+  -4.028122573468638 
+
+do_opt_cycle - 1 cycle(s) over functions 1..30, BFGS budget per function: optim_iter 10, optim_time_limit 15.0 s (OPT_CYCLE does not use MaxEnergyEval)
+
+optim_nlp - Optimizing non linear basis set
+
+optim_nlp - Optimization cycle: 1 out of 1
+Optimized function number   Current Energy      Improvement
+                        1       -14.502684       1.2265e-03
+                        2       -14.502788       1.0430e-04
+                        4       -14.515691       1.2902e-02
+                        6       -14.529863       1.4172e-02
+                        7       -14.532743       2.8799e-03
+                        8       -14.535352       2.6094e-03
+                        9       -14.541473       6.1203e-03
+                       10       -14.542686       1.2129e-03
+                       11       -14.543106       4.2050e-04
+                       20       -14.550569       6.8424e-06
+                       30       -14.570903       1.5256e-03
+full_rebuild_check (optim_nlp): max_abs_diff 0.000e+00 (H 0.000e+00, S 0.000e+00) between the stored H, S and a full build
+optim_nlp - wall-clock time: 45.04 s
+
+do_basis_enl - Enlarging basis from 30 to 31 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 31 to 31 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.570903042838335 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.45E+05 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.570910926462384
+5         -14.57091497346464
+7         -14.57100993565475
+8         -14.571410479073885
+308         -14.571441651853467
+692         -14.57148300119823
+1150         -14.571704901435998
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.571704901435998 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.42E+05 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 3.38E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[27,26] is maximum overlap 8.62e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(8, 9) 0.0023306577621767517
+(15, 19) 0.003314300841482635
+(3, 5) 0.012446741230420165
+(6, 28) 0.020382593171988365
+(1, 6) 0.023837597026850413
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 0.9727838113376973
+(1, 8) 1.0894699592328674
+(9, 16) 1.2809228926901928
+(10, 28) 1.47147777800625
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.571704901435998
+ -13.573299219938589
+ -10.40187179962033
+  -7.892670496994579
+  -4.133926472643902 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.571704901435998
+ -13.573299219938589
+ -10.40187179962033
+  -7.892670496994579
+  -4.133926472643902 
+
+do_basis_enl - Enlarging basis from 31 to 32 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 32 to 32 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.571704901435998 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.42E+05 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.571713731344824
+5         -14.571717887701602
+7         -14.571813989690048
+8         -14.572195769099682
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.572195769099682 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.77E+04 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 3.33E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[27,26] is maximum overlap 8.62e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(8, 9) 0.0023306577621767517
+(15, 19) 0.003314300841482635
+(3, 5) 0.012446741230420165
+(6, 28) 0.020382593171988365
+(1, 6) 0.023837597026850413
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 0.9727838113376973
+(1, 8) 1.0894699592328674
+(9, 16) 1.2809228926901928
+(10, 28) 1.47147777800625
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.572195769099682
+ -13.582653446289058
+ -10.927203645316585
+  -8.931637894500708
+  -7.883652777213571 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.572195769099682
+ -13.582653446289058
+ -10.927203645316585
+  -8.931637894500708
+  -7.883652777213571 
+
+do_basis_enl - Enlarging basis from 32 to 33 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 33 to 33 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.572195769099682 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.77E+04 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.572204449521323
+5         -14.572206668645505
+7         -14.572320015835245
+33         -14.57235058026463
+65         -14.572591140950141
+339         -14.572824488466479
+758         -14.572833306192848
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.572833306192848 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 4.76E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 3.46E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[27,26] is maximum overlap 8.62e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(8, 9) 0.0023306577621767517
+(15, 19) 0.003314300841482635
+(3, 5) 0.012446741230420165
+(6, 28) 0.020382593171988365
+(1, 6) 0.023837597026850413
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 0.9727838113376973
+(1, 8) 1.0894699592328674
+(9, 16) 1.2809228926901928
+(10, 28) 1.47147777800625
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.572833306192848
+ -13.585126196151972
+ -11.082589393423419
+  -9.173681969212767
+  -7.884061216931835 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.572833306192848
+ -13.585126196151972
+ -11.082589393423419
+  -9.173681969212767
+  -7.884061216931835 
+
+do_basis_enl - Enlarging basis from 33 to 34 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 34 to 34 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.572833306192848 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 4.76E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.572844268561877
+5         -14.572847523820773
+7         -14.572899043400033
+13         -14.572930778678757
+33         -14.572973410623353
+136         -14.572993429165463
+166         -14.573068096735222
+239         -14.573130020030534
+299         -14.573279870677016
+451         -14.57371088090177
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.57371088090177 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 4.74E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 3.65E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[27,26] is maximum overlap 8.62e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(8, 9) 0.0023306577621767517
+(15, 19) 0.003314300841482635
+(3, 5) 0.012446741230420165
+(6, 28) 0.020382593171988365
+(1, 6) 0.023837597026850413
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 0.9727838113376973
+(1, 8) 1.0894699592328674
+(9, 16) 1.2809228926901928
+(10, 28) 1.47147777800625
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.57371088090177
+ -13.586049255689883
+ -11.082591972286767
+  -9.176961904727051
+  -7.8864413709331 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.57371088090177
+ -13.586049255689883
+ -11.082591972286767
+  -9.176961904727051
+  -7.8864413709331 
+
+do_basis_enl - Enlarging basis from 34 to 35 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 35 to 35 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.57371088090177 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 4.74E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.573722067782363
+5         -14.573740701919323
+7         -14.573786872703371
+13         -14.573808149184597
+35         -14.573811016272321
+52         -14.573974529268412
+1000         -14.574120920485711
+1705         -14.574249927001754
+1918         -14.574264035024703
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.574264035024703 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.51E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 3.53E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[27,26] is maximum overlap 8.62e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(8, 9) 0.0023306577621767517
+(15, 19) 0.003314300841482635
+(3, 5) 0.012446741230420165
+(5, 35) 0.020087814965491283
+(6, 28) 0.020382593171988365
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 0.9727838113376973
+(1, 8) 1.0894699592328674
+(9, 16) 1.2809228926901928
+(10, 28) 1.47147777800625
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.574264035024703
+ -13.603396009237871
+ -11.123050525417217
+  -9.177436833615397
+  -7.9006664814233085 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.574264035024703
+ -13.603396009237871
+ -11.123050525417217
+  -9.177436833615397
+  -7.9006664814233085 
+
+do_opt_cycle - 1 cycle(s) over functions 1..15, BFGS budget per function: optim_iter 10, optim_time_limit 15.0 s (OPT_CYCLE does not use MaxEnergyEval)
+
+optim_nlp - Optimizing non linear basis set
+
+optim_nlp - Optimization cycle: 1 out of 1
+Optimized function number   Current Energy      Improvement
+                        1       -14.579022       4.7583e-03
+                        2       -14.579175       1.5287e-04
+                        4       -14.592239       1.3064e-02
+                        6       -14.594386       2.1468e-03
+                        7       -14.597421       3.0354e-03
+                        8       -14.598583       1.1621e-03
+                        9       -14.600455       1.8723e-03
+                       10       -14.601657       1.2017e-03
+                       11       -14.601798       1.4113e-04
+full_rebuild_check (optim_nlp): max_abs_diff 0.000e+00 (H 0.000e+00, S 0.000e+00) between the stored H, S and a full build
+optim_nlp - wall-clock time: 27.46 s
+
+do_basis_enl - Enlarging basis from 35 to 36 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 36 to 36 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.606406846596414 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.18E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.60641011636655
+5         -14.606416864580588
+7         -14.60646509489101
+32         -14.60651578145824
+82         -14.606577842039394
+100         -14.606700598538088
+301         -14.606998091997543
+
+stoch_nlp - 1 energy-lowering candidate(s) refused: new-function overlap above overlap_threshold 0.98
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.606998091997543 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.18E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 7.44E-15 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[13,12] is maximum overlap 9.20e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(6, 28) 0.004443791120701981
+(11, 35) 0.007705975569323549
+(10, 21) 0.008908148824650717
+(3, 5) 0.012446741230420165
+(5, 11) 0.012477994517070434
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.0222605019419997
+(1, 8) 1.0290294493551084
+(9, 16) 1.318233305821385
+(10, 28) 1.4236090869026827
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.606998091997543
+ -13.172002329825933
+ -10.184661529686192
+  -8.052308573576866
+  -6.165848759554387 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.606998091997543
+ -13.172002329825933
+ -10.184661529686192
+  -8.052308573576866
+  -6.165848759554387 
+
+do_basis_enl - Enlarging basis from 36 to 37 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 37 to 37 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.606998091997543 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.18E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.607001719246279
+5         -14.607008721066395
+7         -14.607057654829957
+13         -14.607068674369472
+32         -14.60712271942483
+116         -14.607236819887223
+151         -14.607311175711994
+955         -14.607378768949017
+1376         -14.607397598550149
+
+stoch_nlp - 1 energy-lowering candidate(s) refused: new-function overlap above overlap_threshold 0.98
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.607397598550149 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.18E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 7.79E-15 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[13,12] is maximum overlap 9.20e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(6, 28) 0.004443791120701981
+(11, 35) 0.007705975569323549
+(10, 21) 0.008908148824650717
+(3, 5) 0.012446741230420165
+(5, 11) 0.012477994517070434
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.0222605019419997
+(1, 8) 1.0290294493551084
+(9, 16) 1.318233305821385
+(10, 28) 1.4236090869026827
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.607397598550149
+ -13.172012183964322
+ -10.316965590825733
+  -8.240314626620199
+  -8.030223079989469 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.607397598550149
+ -13.172012183964322
+ -10.316965590825733
+  -8.240314626620199
+  -8.030223079989469 
+
+do_basis_enl - Enlarging basis from 37 to 38 seed: 1234
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 38 to 38 Max energy evaluation: 2000 seed: 1234
+
+Current energy: -14.607397598550149 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.18E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.607399595462066
+3         -14.607414671744207
+8         -14.607433645408268
+10         -14.607445562294052
+23         -14.607448883090088
+25         -14.6074494113974
+82         -14.607451281155331
+120         -14.607462055742356
+141         -14.6074639793324
+152         -14.607818996780257
+1086         -14.607842030151359
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.607842030151359 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.18E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 7.84E-15 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[13,12] is maximum overlap 9.20e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(6, 28) 0.004443791120701981
+(11, 35) 0.007705975569323549
+(10, 21) 0.008908148824650717
+(3, 5) 0.012446741230420165
+(5, 11) 0.012477994517070434
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.0222605019419997
+(1, 8) 1.0290294493551084
+(9, 16) 1.318233305821385
+(10, 28) 1.4236090869026827
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.607842030151359
+ -13.203371415185883
+ -10.323832751282437
+  -8.245656863130788
+  -8.031202484268332 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.607842030151359
+ -13.203371415185883
+ -10.323832751282437
+  -8.245656863130788
+  -8.031202484268332 
+
+do_basis_enl - Enlarging basis from 38 to 39 seed: 1234
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 39 to 39 Max energy evaluation: 2000 seed: 1234
+
+Current energy: -14.607842030151359 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.18E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.607843750488597
+3         -14.607859205187644
+8         -14.607877978154319
+10         -14.607894972833567
+23         -14.607921982150238
+90         -14.607932240751321
+99         -14.607992275526632
+247         -14.608099075431733
+527         -14.60826449220919
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.60826449220919 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.19E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 7.32E-15 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[13,12] is maximum overlap 9.20e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(6, 28) 0.004443791120701981
+(11, 35) 0.007705975569323549
+(10, 21) 0.008908148824650717
+(3, 5) 0.012446741230420165
+(5, 11) 0.012477994517070434
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.0222605019419997
+(1, 8) 1.0290294493551084
+(9, 16) 1.318233305821385
+(10, 28) 1.4236090869026827
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.60826449220919
+ -13.204142048863119
+ -10.346736552323026
+  -8.246053816435118
+  -8.034388685260039 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.60826449220919
+ -13.204142048863119
+ -10.346736552323026
+  -8.246053816435118
+  -8.034388685260039 
+
+do_basis_enl - Enlarging basis from 39 to 40 seed: 1234
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 40 to 40 Max energy evaluation: 2000 seed: 1234
+
+Current energy: -14.60826449220919 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.19E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.608265752305105
+3         -14.608281333216834
+10         -14.60832126340875
+23         -14.608344826821003
+63         -14.608413447970142
+101         -14.608424673448619
+148         -14.608428796746034
+173         -14.608481934665202
+329         -14.608542959878742
+1436         -14.60880682722348
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.60880682722348 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.76E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 7.66E-15 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[13,12] is maximum overlap 9.20e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(6, 28) 0.004443791120701981
+(11, 35) 0.007705975569323549
+(10, 21) 0.008908148824650717
+(3, 5) 0.012446741230420165
+(5, 11) 0.012477994517070434
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.0222605019419997
+(1, 8) 1.0290294493551084
+(9, 16) 1.318233305821385
+(10, 28) 1.4236090869026827
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.60880682722348
+ -13.212002548313006
+ -10.356617574187746
+  -8.247944862050009
+  -8.039187402821666 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.60880682722348
+ -13.212002548313006
+ -10.356617574187746
+  -8.247944862050009
+  -8.039187402821666 
+
+do_opt_cycle - 1 cycle(s) over functions 1..40, BFGS budget per function: optim_iter 10, optim_time_limit 15.0 s (OPT_CYCLE does not use MaxEnergyEval)
+
+optim_nlp - Optimizing non linear basis set
+
+optim_nlp - Optimization cycle: 1 out of 1
+Optimized function number   Current Energy      Improvement
+                        1       -14.609494       6.8705e-04
+                        2       -14.609828       3.3389e-04
+                        4       -14.611330       1.5020e-03
+                        6       -14.612473       1.1433e-03
+                        7       -14.613244       7.7106e-04
+                        8       -14.613882       6.3793e-04
+                        9       -14.615967       2.0853e-03
+                       10       -14.616243       2.7556e-04
+                       11       -14.616250       7.1837e-06
+                       20       -14.618563       1.4435e-05
+                       30       -14.624764       3.3473e-04
+                       40       -14.629555       1.8250e-04
+full_rebuild_check (optim_nlp): max_abs_diff 0.000e+00 (H 0.000e+00, S 0.000e+00) between the stored H, S and a full build
+optim_nlp - wall-clock time: 83.15 s
+
+do_basis_enl - Enlarging basis from 40 to 41 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 41 to 41 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.62955474950985 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 7.37E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.629554857088118
+3         -14.629554962978418
+6         -14.629555839612635
+7         -14.629573823913283
+8         -14.629621076194047
+10         -14.629658390387002
+88         -14.62968756872233
+192         -14.629776893085754
+511         -14.629909977472426
+1672         -14.630000733488961
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.630000733488961 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 7.35E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.34E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[29,7] is maximum overlap 9.07e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(5, 11) 0.0009930647251150879
+(6, 28) 0.005976756178305186
+(14, 17) 0.007616942413979127
+(10, 21) 0.011881784272033397
+(3, 5) 0.012446741230420165
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.056920746009777
+(1, 8) 1.0933927396271468
+(9, 16) 1.30979253759859
+(10, 28) 1.3363272648999016
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.630000733488961
+ -13.503790863654885
+ -12.353522619236328
+  -9.10871552336244
+  -8.230504692263796 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.630000733488961
+ -13.503790863654885
+ -12.353522619236328
+  -9.10871552336244
+  -8.230504692263796 
+
+do_basis_enl - Enlarging basis from 41 to 42 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 42 to 42 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.630000733488961 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 7.35E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.63000080047572
+3         -14.630001128387288
+5         -14.63000140499796
+6         -14.630001808315349
+7         -14.63000293184098
+8         -14.630067593795314
+10         -14.63008132403968
+63         -14.630153300159336
+154         -14.630164228323459
+177         -14.630199735946277
+201         -14.630267599781599
+1399         -14.63027550720865
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.63027550720865 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 6.74E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.36E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[29,7] is maximum overlap 9.07e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(5, 11) 0.0009930647251150879
+(6, 28) 0.005976756178305186
+(14, 17) 0.007616942413979127
+(10, 21) 0.011881784272033397
+(3, 5) 0.012446741230420165
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.056920746009777
+(1, 8) 1.0933927396271468
+(9, 16) 1.30979253759859
+(10, 28) 1.3363272648999016
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.63027550720865
+ -13.50571043411287
+ -12.440140782166296
+  -9.108836913453363
+  -8.239544045286536 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.63027550720865
+ -13.50571043411287
+ -12.440140782166296
+  -9.108836913453363
+  -8.239544045286536 
+
+do_basis_enl - Enlarging basis from 42 to 43 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 43 to 43 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.63027550720865 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 6.74E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.630275592047782
+3         -14.63027594251323
+5         -14.63027608556802
+6         -14.630276609632737
+7         -14.630278710003918
+8         -14.630340850002586
+10         -14.630342849378968
+68         -14.630387615491987
+83         -14.63038853431492
+608         -14.630403631521482
+974         -14.630419225460251
+1073         -14.630445278605766
+1386         -14.630485900233637
+1792         -14.630566555828247
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.630566555828247 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 6.70E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.36E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[29,7] is maximum overlap 9.07e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(5, 11) 0.0009930647251150879
+(6, 28) 0.005976756178305186
+(14, 17) 0.007616942413979127
+(10, 21) 0.011881784272033397
+(3, 5) 0.012446741230420165
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.056920746009777
+(1, 8) 1.0933927396271468
+(9, 16) 1.30979253759859
+(10, 28) 1.3363272648999016
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.630566555828247
+ -13.506208353349285
+ -12.440585326695185
+  -9.10892574487636
+  -8.241085868738157 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.630566555828247
+ -13.506208353349285
+ -12.440585326695185
+  -9.10892574487636
+  -8.241085868738157 
+
+do_basis_enl - Enlarging basis from 43 to 44 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 44 to 44 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.630566555828247 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 6.70E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.630566694958349
+3         -14.63057196602611
+6         -14.630586690989476
+8         -14.630627977186695
+179         -14.63063256343144
+429         -14.630653802162321
+879         -14.630681904896942
+1053         -14.630901946418074
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.630901946418074 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 4.20E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.37E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[29,7] is maximum overlap 9.07e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(5, 11) 0.0009930647251150879
+(6, 28) 0.005976756178305186
+(14, 17) 0.007616942413979127
+(10, 21) 0.011881784272033397
+(3, 5) 0.012446741230420165
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.056920746009777
+(1, 8) 1.0933927396271468
+(9, 16) 1.30979253759859
+(10, 28) 1.3363272648999016
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.630901946418074
+ -13.506444857278892
+ -12.588040383328444
+  -9.118273662684189
+  -8.247268937949487 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.630901946418074
+ -13.506444857278892
+ -12.588040383328444
+  -9.118273662684189
+  -8.247268937949487 
+
+do_basis_enl - Enlarging basis from 44 to 45 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 45 to 45 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.630901946418074 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 4.20E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.630902129221207
+3         -14.630907564254592
+6         -14.630920116232348
+8         -14.630960602543682
+46         -14.630961201533358
+130         -14.630971583231174
+308         -14.631218569515166
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.631218569515166 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 4.20E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.85E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.60E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[29,7] is maximum overlap 9.07e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(5, 11) 0.0009930647251150879
+(6, 28) 0.005976756178305186
+(14, 17) 0.007616942413979127
+(10, 21) 0.011881784272033397
+(3, 5) 0.012446741230420165
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(1, 9) 1.056920746009777
+(1, 8) 1.0933927396271468
+(9, 16) 1.30979253759859
+(10, 28) 1.3363272648999016
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.631218569515166
+ -13.51417005692147
+ -12.610825767163165
+  -9.194107968440768
+  -8.250323698521536 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.631218569515166
+ -13.51417005692147
+ -12.610825767163165
+  -9.194107968440768
+  -8.250323698521536 
+
+do_opt_cycle - 1 cycle(s) over functions 1..45, BFGS budget per function: optim_iter 10, optim_time_limit 15.0 s (OPT_CYCLE does not use MaxEnergyEval)
+
+optim_nlp - Optimizing non linear basis set
+
+optim_nlp - Optimization cycle: 1 out of 1
+Optimized function number   Current Energy      Improvement
+                        1       -14.632040       8.2159e-04
+                        2       -14.632224       1.8386e-04
+                        4       -14.632714       4.9002e-04
+                        6       -14.633480       7.6590e-04
+                        7       -14.633604       1.2425e-04
+                        8       -14.633972       3.6760e-04
+                        9       -14.634454       4.8212e-04
+                       10       -14.634679       2.2494e-04
+                       11       -14.634712       3.2665e-05
+                       20       -14.635514       1.4996e-05
+                       30       -14.637291       4.8001e-05
+                       40       -14.640520       1.2396e-04
+full_rebuild_check (optim_nlp): max_abs_diff 0.000e+00 (H 0.000e+00, S 0.000e+00) between the stored H, S and a full build
+optim_nlp - wall-clock time: 108.06 s
+
+do_basis_enl - Enlarging basis from 45 to 46 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 46 to 46 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.641137003717649 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.97E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.86E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.64116074381028
+8         -14.641251714133245
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.641251714133245 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.97E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.86E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 2.04E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[40,34] is maximum overlap 9.26e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(9, 28) 0.01772602028920151
+(5, 11) 0.018001962322226676
+(6, 28) 0.01970696565788539
+(31, 43) 0.02558032381088834
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(32, 46) 0.645934817756891
+(1, 9) 1.0161819637197296
+(1, 8) 1.1728431046805077
+(9, 16) 1.1809996463861419
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.641251714133245
+ -13.648858210316648
+ -13.125412885862268
+  -9.501408071177234
+  -8.620714759413394 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.641251714133245
+ -13.648858210316648
+ -13.125412885862268
+  -9.501408071177234
+  -8.620714759413394 
+
+do_basis_enl - Enlarging basis from 46 to 47 seed: 4444
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 47 to 47 Max energy evaluation: 2000 seed: 4444
+
+Current energy: -14.641251714133245 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 2.97E+03 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.86E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.641270115028588
+6         -14.64127450114692
+13         -14.64129914526501
+70         -14.641312586749306
+173         -14.641322796923557
+345         -14.64136713747414
+852         -14.641397561216259
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.641397561216259 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.58E+05 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.86E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 2.03E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[40,34] is maximum overlap 9.26e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(9, 28) 0.01772602028920151
+(5, 11) 0.018001962322226676
+(6, 28) 0.01970696565788539
+(31, 43) 0.02558032381088834
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(32, 46) 0.645934817756891
+(1, 9) 1.0161819637197296
+(1, 8) 1.1728431046805077
+(9, 16) 1.1809996463861419
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.641397561216259
+ -13.650249495510524
+ -13.13629877892585
+  -9.534024000893986
+  -8.62956614343914 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.641397561216259
+ -13.650249495510524
+ -13.13629877892585
+  -9.534024000893986
+  -8.62956614343914 
+
+do_basis_enl - Enlarging basis from 47 to 48 seed: 1234
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 48 to 48 Max energy evaluation: 2000 seed: 1234
+
+Current energy: -14.641397561216259 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.58E+05 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.86E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.64139850362809
+3         -14.641399641785942
+6         -14.641402754168109
+7         -14.641419159075754
+42         -14.641425239540414
+106         -14.641434353437084
+138         -14.641441627880075
+184         -14.641459235417502
+966         -14.641466216460305
+1563         -14.641473135189594
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.641473135189594 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.47E+04 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.86E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.85E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[40,34] is maximum overlap 9.26e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(9, 28) 0.01772602028920151
+(5, 11) 0.018001962322226676
+(6, 28) 0.01970696565788539
+(31, 43) 0.02558032381088834
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(32, 46) 0.645934817756891
+(1, 9) 1.0161819637197296
+(1, 8) 1.1728431046805077
+(9, 16) 1.1809996463861419
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.641473135189594
+ -13.650324784432538
+ -13.137906955601277
+  -9.55014047121116
+  -8.629752681515788 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.641473135189594
+ -13.650324784432538
+ -13.137906955601277
+  -9.55014047121116
+  -8.629752681515788 
+
+do_basis_enl - Enlarging basis from 48 to 49 seed: 1234
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 49 to 49 Max energy evaluation: 2000 seed: 1234
+
+Current energy: -14.641473135189594 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 1.47E+04 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 1.86E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.641479954846991
+7         -14.641491363131276
+42         -14.6415070314115
+58         -14.641507038857704
+68         -14.641508603467477
+130         -14.641512732502752
+354         -14.641522026680596
+692         -14.641528213304134
+727         -14.641564144731618
+1740         -14.641666246774413
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.641666246774413 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 7.03E+04 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 2.00E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.86E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[40,34] is maximum overlap 9.26e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(9, 28) 0.01772602028920151
+(5, 11) 0.018001962322226676
+(6, 28) 0.01970696565788539
+(31, 43) 0.02558032381088834
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(32, 46) 0.645934817756891
+(1, 9) 1.0161819637197296
+(1, 8) 1.1728431046805077
+(9, 16) 1.1809996463861419
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.641666246774413
+ -13.655480528410676
+ -13.137907072103786
+  -9.554674122844837
+  -8.629765225468386 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.641666246774413
+ -13.655480528410676
+ -13.137907072103786
+  -9.554674122844837
+  -8.629765225468386 
+
+do_basis_enl - Enlarging basis from 49 to 50 seed: 1234
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 50 to 50 Max energy evaluation: 2000 seed: 1234
+
+Current energy: -14.641666246774413 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 7.03E+04 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 2.00E+01 Non-linear basis set parameter threshold: 50.0
+
+Iteration    Best energy
+1         -14.64167320297939
+7         -14.641684491497681
+25         -14.641687564691518
+42         -14.64169973032061
+71         -14.641700552711132
+91         -14.641849850429569
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -14.641849850429569 InvitParameter: 1.1 Approximate Energy: -14.667356508 Target energy: -14.667356508
+Eigenvalue tolerance: 1.0001e-11 Overlap threshold: 0.98 Condition: 9.20E+02 Condition maximum threshold: 1.0e10
+Maximum magnitude of non-linear basis set parameters: 2.00E+01 Non-linear basis set parameter threshold: 50.0
+State weights: lightest function 3, weight 1.92E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[40,34] is maximum overlap 9.26e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(3, 5) 0.012446741230420165
+(9, 28) 0.01772602028920151
+(5, 11) 0.018001962322226676
+(6, 28) 0.01970696565788539
+(31, 43) 0.02558032381088834
+
+Sorted distances between functions
+(3, 5) 0.08214344943938943
+(32, 46) 0.645934817756891
+(1, 9) 1.0161819637197296
+(1, 8) 1.1728431046805077
+(9, 16) 1.1809996463861419
+
+Eigenvalues that satisfy real(Evalues) < 0
+5-element Vector{Float64}:
+ -14.641849850429569
+ -13.712960274581453
+ -13.142636820990445
+  -9.556477346208139
+  -8.663124637467087 
+
+Energy of the ground state and first excited states
+5-element Vector{Float64}:
+ -14.641849850429569
+ -13.712960274581453
+ -13.142636820990445
+  -9.556477346208139
+  -8.663124637467087 
+
+do_opt_cycle - 1 cycle(s) over functions 1..50, BFGS budget per function: optim_iter 10, optim_time_limit 15.0 s (OPT_CYCLE does not use MaxEnergyEval)
+
+optim_nlp - Optimizing non linear basis set
+
+optim_nlp - Optimization cycle: 1 out of 1
+Optimized function number   Current Energy      Improvement
+                        1       -14.642168       3.1845e-04
+                        2       -14.642274       1.0567e-04
+                        4       -14.642579       3.0489e-04
+                        6       -14.642977       3.9809e-04
+                        7       -14.643073       9.5730e-05
+                        8       -14.643222       1.4921e-04
+                        9       -14.643465       2.4261e-04
+                       10       -14.643538       7.3386e-05
+                       11       -14.643551       1.2971e-05
+                       20       -14.643873       2.7883e-05
+                       30       -14.644946       2.9028e-05
+                       40       -14.646510       3.1149e-05
+                       50       -14.647199       4.3374e-05
+full_rebuild_check (optim_nlp): max_abs_diff 0.000e+00 (H 0.000e+00, S 0.000e+00) between the stored H, S and a full build
+optim_nlp - wall-clock time: 123.40 s
+full_rebuild_check (CHECK): max_abs_diff 0.000e+00 (H 0.000e+00, S 0.000e+00) between the stored H, S and a full build
+
+Evaluating the accuracy of the computed eigenvalues and eigenvectors
+
+k   evalue e   maximum(.abs((H - e*S)*v))
+1   -14.64720    2.1275e-14
+2   -13.77486    9.7256e-14
+3   -13.39329    3.0254e-14
+4   -10.49121    7.8229e-14
+5   -9.89064    6.8529e-14
+
+History list
+ 1 9.4349360156009450E+00 1 1 1
+ 2 9.4349360156009450E+00 1 1 1
+ 3 1.4762449889279445E+01 1 1 1
+ 4 -1.3820851325985237E+00 1 4 2000
+ 5 -1.4047854868764071E+01 2 1 400
+ 6 -1.4053220237692132E+01 1 6 2000
+ 7 -1.4058689882606171E+01 1 7 2000
+ 8 -1.4061622275785973E+01 1 8 2000
+ 9 -1.4068358341264613E+01 1 9 2000
+ 10 -1.4175211688310128E+01 1 1 400
+ 11 -1.4176306339920416E+01 1 11 2000
+ 12 -1.4177662624462815E+01 1 12 2000
+ 13 -1.4180007517047311E+01 1 13 2000
+ 14 -1.4183039443799242E+01 1 14 2000
+ 15 -1.4282370202899806E+01 1 1 400
+ 16 -1.4287922373135702E+01 1 16 2000
+ 17 -1.4289627835600069E+01 1 17 2000
+ 18 -1.4291643038169770E+01 1 18 2000
+ 19 -1.4292436098509540E+01 1 19 2000
+ 20 -1.4382378323555796E+01 1 1 400
+ 21 -1.4383872979264593E+01 1 21 2000
+ 22 -1.4384977701441864E+01 1 22 2000
+ 23 -1.4386448083354832E+01 1 23 2000
+ 24 -1.4388859586089701E+01 1 24 2000
+ 25 -1.4493539081651429E+01 1 1 400
+ 26 -1.4495635834592131E+01 1 26 2000
+ 27 -1.4496573134647564E+01 1 27 2000
+ 28 -1.4498593329306937E+01 1 28 2000
+ 29 -1.4499979625241020E+01 1 29 2000
+ 30 -1.4570903042838335E+01 1 1 400
+ 31 -1.4571704901435998E+01 1 31 2000
+ 32 -1.4572195769099682E+01 1 32 2000
+ 33 -1.4572833306192848E+01 1 33 2000
+ 34 -1.4573710880901769E+01 1 34 2000
+ 35 -1.4606406846596414E+01 1 1 400
+ 36 -1.4606998091997543E+01 1 36 2000
+ 37 -1.4607397598550149E+01 1 37 2000
+ 38 -1.4607842030151359E+01 1 38 2000
+ 39 -1.4608264492209191E+01 1 39 2000
+ 40 -1.4629554749509850E+01 1 1 400
+ 41 -1.4630000733488961E+01 1 41 2000
+ 42 -1.4630275507208649E+01 1 42 2000
+ 43 -1.4630566555828247E+01 1 43 2000
+ 44 -1.4630901946418074E+01 1 44 2000
+ 45 -1.4641137003717649E+01 1 1 400
+ 46 -1.4641251714133245E+01 1 46 2000
+ 47 -1.4641397561216259E+01 1 47 2000
+ 48 -1.4641473135189594E+01 1 48 2000
+ 49 -1.4641666246774413E+01 1 49 2000
+ 50 -1.4647198803607338E+01 1 1 400
+
+History plot
+
+do_action - wrote ecg_config_1.json (follow-on configuration) with 58 action(s)
+
+Writing inout file inout_1.txt
+
+do_action - total wall-clock time: 937.11 s

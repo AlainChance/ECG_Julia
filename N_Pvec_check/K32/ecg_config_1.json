@@ -1,0 +1,72 @@
+{
+    "setup": {
+        "copy": [
+            "../../N_matrices/YCoeff.txt",
+            "../../N_matrices/YHYCoeff.txt",
+            "../../N_matrices/YHYMatr.txt",
+            "../../N_matrices/YMatr.txt",
+            {
+                "from": "../record_1/nitrogen_K32_basis.txt",
+                "to": "NonlinParam.txt"
+            }
+        ],
+        "clean": [
+            "swapfile.dat",
+            "NonlinParam_F90.txt",
+            "H_90.txt",
+            "S_90.txt"
+        ]
+    },
+    "ECG_Param": {
+        "verbose": 1,
+        "compute_H_S_method": "basis terms",
+        "MatElem_method": "N_Pvec",
+        "do_Fortran": false,
+        "max_print_H": 30,
+        "all_real": "T"
+    },
+    "param0": {
+        "name": "N atom",
+        "npart": 8,
+        "cbs": 32,
+        "NumYHYTerms": 5040,
+        "ntrials": 1,
+        "ApproxEnergy": -53.9479,
+        "TargetEnergy": -54.589199,
+        "MaxEnergyEval": 1,
+        "seed": 0,
+        "nlp0": false,
+        "coeff_nlp": 0.35,
+        "shuffle_NonlinParam": true,
+        "condition_max": 0.0,
+        "overlap_threshold": 0.98,
+        "nlp_threshold": 0.0,
+        "dist_diagH_threshold": 0.0,
+        "dist_func_threshold": 0.0,
+        "coeff_threshold": 0.0,
+        "coeff_ramp_tol": 0.0,
+        "analytic_grad": false,
+        "gen_NonlinParam": false,
+        "RG_p1": 0.7,
+        "RG_s1": 1.0,
+        "RG_s2": 3.0
+    },
+    "actions": [
+        {
+            "Kstart": 1,
+            "Kstep": 1,
+            "Kstop": 1,
+            "MaxEnergyEval": 1,
+            "Type": "CHECK",
+            "coeff_nlp": 0.35,
+            "nfa": 1,
+            "nfo": 1,
+            "nlp0": false,
+            "ntrials": 1,
+            "optim_iter": 0,
+            "optim_time_limit": 0.0,
+            "seed": null,
+            "solver_type": "G"
+        }
+    ]
+}

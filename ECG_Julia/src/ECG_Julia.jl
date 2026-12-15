@@ -55,6 +55,21 @@ more than once in the same session can carry state over from the previous run.
 enhancement.)
 """
 function run_ecg(workdir::AbstractString = "."; config::AbstractString = "ecg_config.json")
+    # An input the run cannot use (missing configuration, invalid basis rows, a symmetry operator that does not
+    # commute with H, ...) stops the run with one clear message and returns false, instead of a stack trace.
+    # Other exceptions (programming errors) still propagate with their trace.
+    try
+        return _run_ecg(workdir; config=config)
+    catch e
+        e isa ErrorException || rethrow()
+        println("\nERROR: ", e.msg)
+        isdefined(ECG_Init, :trace_f) && ECG_Init.trace_f isa IOStream && isopen(ECG_Init.trace_f) &&
+            (println(ECG_Init.trace_f, "\nERROR: ", e.msg); close(ECG_Init.trace_f))
+        return false
+    end
+end
+
+function _run_ecg(workdir::AbstractString; config::AbstractString = "ecg_config.json")
     return cd(workdir) do
         # 1. configuration: read JSON, copy/clean data files into the working dir
         cfg = ECG_Config.read_config(config)

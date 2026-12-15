@@ -1,0 +1,3 @@
+tag,K,energy_Ha,basis_file,operator,layout
+cgl0,98,-1.3134935588834302,d3plus_cgl0_K98_basis.txt,(1+P12)(1+P13+P23)(1+P45),complex
+cgl0,178,-1.3179967997506008,d3plus_cgl0_K178_basis.txt,(1+P12)(1+P13+P23)(1+P45),complex

@@ -24,6 +24,7 @@
         "overlap_Skl": true
     },
     "param0": {
+        "optim_time_limit": 60.0,
         "name": "He atom",
         "npart": 3,
         "cbs": 4,

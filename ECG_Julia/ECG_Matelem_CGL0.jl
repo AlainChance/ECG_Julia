@@ -32,8 +32,7 @@
 #
 # The quantities that depend only on the basis pair (k0,l0) and NOT on the permutation index j0 -- Al, Bl, the bra matrix Ck
 # and det_Lk, det_Ll -- are built once per (k0,l0) pair and reused across the NumYHYTerms permutations, instead of being
-# rebuilt on every call. Inspired by Sharkey & Adamowicz, "Elimination of Permutational Complexity in Overlap Matrix for L=0
-# Complex ECGs" (2019). Numerically identical to the previous version; on Be (n=4, 24 terms) it cuts compute_H_S allocations
+# rebuilt on every call. Numerically identical to the previous version; on Be (n=4, 24 terms) it cuts compute_H_S allocations
 # ~45% and runtime ~30%.
 #
 # The cache is a single (k0,l0) slot guarded by a snapshot of the NonlinParam rows for k0 and l0, so it stays correct after
@@ -56,9 +55,6 @@
 # quantum-mechanical finite-nuclear-mass variational calculations of nitrogen atom in
 # L = 0, M = 0 states using all-electrons explicitly correlated Gaussian basis functions,
 # J. Chem. Phys. 140, 174112 (2014); https://doi.org/10.1063/1.4873916
-#
-# [KS_Overlap] Keeper L. Sharkey and Ludwik Adamowicz, Elimination of Permutational Complexity
-# in Overlap Matrix for L=0 Complex ECGs (2019).
 #
 # [Muolo] Andrea Muolo, Explicitly Correlated Gaussians and the Quantum Few-Body Problem,
 # DISS. ETH NO. 25680, December 2018,
@@ -92,6 +88,20 @@ end
 
 const _CACHE = _KLCache(false, 0, 0, Float64[], Float64[],
                         zeros(0,0), zeros(0,0), zeros(ComplexF64,0,0), 0.0, 0.0)
+
+#-------------------------------------------------------------------------------------------------------------------------------
+# Branch of det(tCkl)^(-3/2). The overlap integral is pi^(3n/2) det(C)^(-3/2) with the root taken on the branch continuous
+# from the real case: prod_i p_i^(-3/2) over the pivots p_i of the pseudo-Cholesky factorization of C = Ck + tCl. C has a
+# positive-definite real part, so every pivot has Re > 0 and its principal root is the right one. The principal root of the
+# PRODUCT, which the overlap formulas use, differs from it in sign whenever the pivots' arguments add up to more than pi in
+# magnitude, which large imaginary widths B make possible. That term's overlap, and with it its kinetic and potential
+# elements (both proportional to Skl), then carry the wrong sign. _branch flips such a term back; a term that does not
+# cross is returned unchanged, bit for bit.
+#   S      : the overlap computed with the principal root
+#   sqdet  : prod_i sqrt(p_i)   (det^(1/2) on the continuous branch)
+#   det    : prod_i p_i
+#-------------------------------------------------------------------------------------------------------------------------------
+@inline _branch(S, sqdet, det) = real(sqdet*conj(sqrt(det))) < 0.0 ? -S : S
 
 function MatrixElements(k0,l0,j0,grad_k,grad_l; param::Param=param,verbose1=verbose1,verbose2=verbose2)
 
@@ -270,6 +280,7 @@ function MatrixElements(k0,l0,j0,grad_k,grad_l; param::Param=param,verbose1=verb
     # of a lower triangular matrix and its hermitian conjugate as the original Cholesky factorization)
     #-------------------------------------------------------------------------------------------------------
     det_tCkl::ComplexF64 = complex(1.0, 0.0)
+    sqdet_tCkl::ComplexF64 = complex(1.0, 0.0)   # prod of the pivots' principal roots: det^(1/2) on the continuous branch
 
     for i in 1:n
         for j in i:n
@@ -281,6 +292,7 @@ function MatrixElements(k0,l0,j0,grad_k,grad_l; param::Param=param,verbose1=verb
             if i==j
                 tCkl[i,i] = sqrt(csum)
                 det_tCkl = det_tCkl*csum
+                sqdet_tCkl = sqdet_tCkl*tCkl[i,i]
             else
                 tCkl[j,i] = csum/tCkl[i,i]
                 tCkl[i,j] = 0.0
@@ -322,8 +334,9 @@ function MatrixElements(k0,l0,j0,grad_k,grad_l; param::Param=param,verbose1=verb
         Skl = 2.0^(3.0*n/2.0)*cnumb*sqrt(cnumb)
     else
         # [Muolo] A.1.1 Overlap integral
-        Skl = PI^(3.0*n/2.0)/det_tCkl*sqrt(det_tCkl)
+        Skl = PI^(3.0*n/2.0)/(det_tCkl*sqrt(det_tCkl))   # pi^(3n/2) det^(-3/2)
     end
+    Skl = _branch(Skl, sqdet_tCkl, det_tCkl)
 
     #--------------------------------------
     # Doing multiplication tCl*invCkl*Ck^*

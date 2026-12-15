@@ -23,7 +23,7 @@ module ECG
 
 import ..ECG_Param: verbose, GSEPSolutionMethod, GSEPIIS_Max_iter, compute_H_S_method, MatElem_method, do_Fortran, outfile, _EPS
 import ..ECG_Param: inout_F90_file, max_print_H, do_GSEPIIS, param0, NonlinParam_file, NonlinParam_file_F90, Mini
-import ..ECG_Param: NonlinParam_db_file, all_real, overlap_Skl
+import ..ECG_Param: NonlinParam_db_file, all_real, overlap_Skl, STALL_EXIT_CODE
 
 import ..ECG_Init: trace_f, basis, N_Pvec, N_matr, N_C_Pvec, RGL0, RGL1, CGL0, verbose1, verbose2
 import ..ECG_Init: verbose3, seed, Param, param, read_NonlinParam, write_NonlinParam, basis_repl, basis_enl, basis_enl_F90
@@ -52,6 +52,42 @@ function _set_trunc!(threshold, full_coeffs)
     else
         _YHYCOEFF_TRUNC[] = Int64[]
         return length(full_coeffs)
+    end
+end
+
+#---------------------------------------------------------------------------------------------------------
+# Row-only update of H and S during an optimization cycle
+#
+# While optim_nlp() optimizes function i, only row i and column i of H and S change. When _OPT_FUNC[] = i > 0,
+# compute_H_S() rebuilds only those elements, the diagonal element (i,i) first so that diagS[i] is set before the
+# off-diagonal elements are normalized with it; every other element keeps its value, which is that of a full build
+# of the current basis. optim_nlp() sets _OPT_FUNC[] for each function's search when param0.row_update is true, the
+# "basis terms" method is used and no symmetry-term truncation is active, and resets it to 0 afterwards; every other
+# caller builds the whole matrices. _ROW_UPDATES_MADE[] records that a run made row-only updates: the CHECK action
+# then compares the stored matrices with a full rebuild (full_rebuild_check).
+#---------------------------------------------------------------------------------------------------------
+const _OPT_FUNC = Ref(0)
+const _ROW_UPDATES_MADE = Ref(false)
+
+# What ended the last BASIS_ENL short of its target, for the STALL report of do_action. stoch_nlp records its draw count
+# and refusals; do_basis_enl records a stop it makes before any draw. LAST_STALL is the reason the last run_ecg stopped
+# ("" = it did not), for an interactive caller, where run_ecg returns instead of exiting.
+const _ENL_REFUSALS = Ref((n_eval = 0, n_lam = 0, n_ovl = 0, n_sw = 0))
+const _ENL_STALL_NOTE = Ref("")
+const LAST_STALL = Ref("")
+
+# (k,l) pairs of the lower triangle that compute_H_S() builds: all pairs of rows Nmin:Nmax for opt_func = 0, else the
+# row and the column of function opt_func, (opt_func, opt_func) first.
+function _kl_pairs(opt_func::Int, Nmin::Int, Nmax::Int)
+    if opt_func > 0
+        ps = Tuple{Int,Int}[(opt_func, opt_func)]
+        for l in 1:Nmax
+            l == opt_func && continue
+            push!(ps, (max(opt_func, l), min(opt_func, l)))
+        end
+        return ps
+    else
+        return [(k, l) for k in Nmin:Nmax for l in k:-1:1]
     end
 end
 
@@ -186,7 +222,7 @@ function dist_diagH(; param::Param=param, verbose1=verbose1, verbose2=verbose2)
         println("\nSorted distances between diagonal elements of Hamiltonian matrix H")
         println(trace_f, "\nSorted distances between diagonal elements of Hamiltonian matrix H")
             
-        for i in 1:min(size(perm,2), max_print_H)
+        for i in 1:min(length(perm), max_print_H)
             s1 = string(map[perm[i]])
             s2 = string(dist_H[perm[i]])
             println("$s1 $s2")
@@ -243,7 +279,7 @@ function dist_functions(; param::Param=param, verbose1=verbose1, verbose2=verbos
         println("\nSorted distances between functions")
         println(trace_f, "\nSorted distances between functions")
             
-        for i in 1:min(size(perm,2), max_print_H)
+        for i in 1:min(length(perm), max_print_H)
             s1 = string(map[perm[i]])
             s2 = string(dist_func[perm[i]])
             println("$s1 $s2")
@@ -284,8 +320,8 @@ function distance_ok(Kstart, Kstop; param::Param=param, verbose1=verbose1, verbo
             if dist_diagH < dist_diagH_threshold
                 if verbose2
                     s = @sprintf("%.2e", dist_diagH)
-                    println("\nThe distance ", s, " between H[", j, ",", j, "] and H[", i, ",", i, "] is below minimum threshold ", DistanceThreshold)
-                    println(trace_f, "\nThe distance ", s, " between H[", j, ",", j, "] and H[", i, ",", i, "] is below minimum threshold ", DistanceThreshold)
+                    println("\nThe distance ", s, " between H[", j, ",", j, "] and H[", i, ",", i, "] is below minimum threshold ", dist_diagH_threshold)
+                    println(trace_f, "\nThe distance ", s, " between H[", j, ",", j, "] and H[", i, ",", i, "] is below minimum threshold ", dist_diagH_threshold)
                 end
                 return false
             end
@@ -308,9 +344,9 @@ function max_overlap(; param::Param=param, verbose1=verbose1, verbose2=verbose2)
     S = param.S
     l = size(S,2)
 
-    max_S = abs(S[2,1])
+    max_S = 0.0                 # no pair when the basis has one function
     ii = 1
-    jj = 2
+    jj = 1
     
     for i in 1:l
         for j in i+1:l
@@ -339,9 +375,29 @@ function max_overlap(; param::Param=param, verbose1=verbose1, verbose2=verbose2)
     return ok, ii, jj, max_S
 end
 
+#---------------------------------------------------------------------------------------------------------------
+# own_overlap() — the overlap test of a basis-enlargement candidate: the largest overlap between one of the
+# functions Kstart:Kstop and any other basis function, read from the same elements of S as max_overlap.
+# Returns (ok, max_S), ok = max_S <= overlap_threshold. A pair among the other functions does not enter, so a
+# basis that already holds a pair above the threshold (an optimization does not apply it) does not refuse
+# every candidate.
+#---------------------------------------------------------------------------------------------------------------
+function own_overlap(Kstart, Kstop; param::Param=param)
+    S = param.S
+    l = size(S,2)
+    max_S = 0.0
+    for i in Kstart:Kstop
+        for j in 1:l
+            j == i && continue
+            overlap = abs(S[max(i,j),min(i,j)])
+            overlap > max_S && (max_S = overlap)
+        end
+    end
+    return max_S <= param0.overlap_threshold, max_S
+end
+
 #----------------------------------------------------------------------------------
 # Define write_matrix() which writes a file using DelimitedFiles.writedlm function 
-# https://docs.julialang.org/en/v1/stdlib/DelimitedFiles/
 #----------------------------------------------------------------------------------
 function write_matrix(M; matrix_name="H", verbose1=verbose1)
 
@@ -368,7 +424,6 @@ end
 
 #---------------------------------------------------------------------------------------------
 # Define read_matrix() which reads a matrix from a file using DelimitedFiles.readdlm function 
-# https://docs.julialang.org/en/v1/stdlib/DelimitedFiles/
 #---------------------------------------------------------------------------------------------
 function read_matrix(; matrix_name="H", verbose1=verbose1)
 
@@ -416,11 +471,13 @@ function write_matrix_real(; matrix_name="Evectors", suffix="_real", verbose1=ve
             println(trace_f, "\nReading matrix ", matrix_name, " from file ", file)
         end
 
-        l::Int64 = size(U)[1]
-        M::Array{Float64} = zeros(Float64, l, 2*l)
+        # l rows, m columns: m = l for the dense solver, m = 1 for solver "I" (only the computed eigenvector)
+        l::Int64 = size(U, 1)
+        m::Int64 = size(U, 2)
+        M::Array{Float64} = zeros(Float64, l, 2*m)
 
         for i in 1:l
-            for j in 1:l
+            for j in 1:m
                 M[i,2*j-1] = real(U[i,j])
                 M[i,2*j] = imag(U[i,j])
             end
@@ -500,7 +557,7 @@ function store_HS_real(k, l, Hkl, Skl, Dk, Dl, grad_k, grad_l; param::Param=para
     
     npt2 = 2*npt
     
-    if GSEP_G
+    if GSEP_G || GSEP_I   # one storage for both solvers: H and S normalized, H NOT shifted
         # In the case when GSEPSolutionMethod='G', the diagonal of the Hamiltonian matrix is stored in diagH
         # and the diagonal of the overlap is stored in diagS. 
         # The lower triangles of arrays H and S are used to store H and S
@@ -516,7 +573,6 @@ function store_HS_real(k, l, Hkl, Skl, Dk, Dl, grad_k, grad_l; param::Param=para
                 end
             else
                 param.div_by_zero = true
-                param.n_div_by_zero += 1
                 
                 if verbose1
                     println(trace_f, "\nstore_HS_real - k: ", k, " l: ", " diagS[k] ", diagS[k], " <= ", Mini)
@@ -542,64 +598,9 @@ function store_HS_real(k, l, Hkl, Skl, Dk, Dl, grad_k, grad_l; param::Param=para
                 end
             else
                 param.div_by_zero = true
-                param.n_div_by_zero += 1
                 
                 if verbose1
                     println(trace_f, "\nstore_HS_real - k: ", k, " l: ", l, " diagS[k]*diagS[l] ", diagS[k]*diagS[l], " <= ", Mini)
-                end
-                
-                return false
-            end
-        end
-    end
-    
-    if GSEP_I
-        # Function GSEPIIS solves the secular equation using the inverse iteration method.
-        # Only the lower triangle of array H (including the diagonal) is used to store H-ApproxEnergy*S.
-        # The entire array S is used to store S.
-        if k==l
-            diagS[k] = Skl
-            S[k,k] = 1.0
-            if abs(diagS[k]) > Mini
-                
-                H[k,k] = Hkl/diagS[k] - ApproxEnergy
-                diagH[k] = H[k,k]
-                
-                if grad_k && k>nfru
-                    D[1:npt2,k-nfru,k] = 2.0*Dk[1:npt2]/diagS[k]
-                end
-            else
-                param.div_by_zero = true
-                param.n_div_by_zero += 1
-                
-                if verbose1
-                    println(trace_f, "\nstore_HS_real - k: ", k, " l: ", l, " diagS[k] ", diagS[k], " <= ", Mini)
-                end
-                
-                return false
-            end
-        else
-            if abs(diagS[k]*diagS[l]) > Mini
-                f=1.0/sqrt(abs(diagS[k]*diagS[l]))
-                
-                S[k,l] = Skl*f
-                S[l,k] = S[k,l]
-                H[k,l] = (Hkl - ApproxEnergy*Skl)*f
-                H[l,k] = H[k,l]
-                
-                if grad_k && k>nfru
-                    D[1:npt2,k-nfru,l] = Dk[1:npt2]*f
-                end
-                
-                if grad_l && l>nfru
-                    D[1:npt2,l-nfru,k] = Dl[1:npt2]*f
-                end
-            else
-                param.div_by_zero = true
-                param.n_div_by_zero += 1
-                
-                if verbose1
-                    println(trace_f, "\nstore_HS_real - k: ", k, " l : ", l, " diagS[k]*diagS[l] ", diagS[k]*diagS[l], " <= ", Mini)
                 end
                 
                 return false
@@ -620,7 +621,7 @@ function store_HS_complex(k, l, Hkl, Skl, Dk, Dl, grad_k, grad_l; param::Param=p
     
     npt2 = 2*npt
     
-    if GSEP_G
+    if GSEP_G || GSEP_I   # one storage for both solvers: H and S normalized, H NOT shifted
         # In the case when GSEPSolutionMethod='G', the diagonal of the Hamiltonian matrix is stored in diagH
         # and the diagonal of the overlap is stored in diagS. 
         # The lower triangles of arrays H and S are used to store H and S
@@ -637,7 +638,6 @@ function store_HS_complex(k, l, Hkl, Skl, Dk, Dl, grad_k, grad_l; param::Param=p
                 end
             else
                 param.div_by_zero = true
-                param.n_div_by_zero += 1
                 
                 if verbose1
                     println(trace_f, "\nstore_HS_complex - k: ", k, " l: ", " diagS[k] ", diagS[k], " <= ", Mini)
@@ -662,69 +662,16 @@ function store_HS_complex(k, l, Hkl, Skl, Dk, Dl, grad_k, grad_l; param::Param=p
                 end
             else
                 param.div_by_zero = true
-                param.n_div_by_zero += 1
                 
                 if verbose1
                     println(trace_f, "\nstore_HS_complex - k: ", k, " l: ", l, " diagS[k]*diagS[l] ", diagS[k]*diagS[l], " <= ", Mini)
                 end
-                
+
                 return false
             end
         end
     end
-    
-    if GSEP_I
-        # Function GSEPIIS solves the secular equation using the inverse iteration method.
-        # Only the lower triangle of array H (including the diagonal) is used to store H-ApproxEnergy*S.
-        # The entire array S is used to store S.
-        if k==l
-            diagS[k] = real(Skl)
-            S[k,k] = complex(1.0, 0.0)
-            if abs(diagS[k]) > Mini
-                
-                H[k,k] = real(Hkl)/diagS[k] - ApproxEnergy
-                diagH[k] = H[k,k]
-                
-                if grad_k && k>nfru
-                    D[1:npt2,k-nfru,k] = 2.0*real(Dk[1:npt2]/diagS[k])
-                end
-            else
-                param.div_by_zero = true
-                param.n_div_by_zero += 1
-                
-                if verbose1
-                    println(trace_f, "\nstore_HS_complex - k: ", k, " l: ", l, " diagS[k] ", diagS[k], " <= ", Mini)
-                end
-                
-                return false
-            end
-        else
-            if abs(diagS[k]*diagS[l]) > Mini
-                f=1.0/sqrt(abs(diagS[k]*diagS[l]))
-                S[k,l] = Skl*f
-                S[l,k] = conj(S[k,l])
-                H[k,l] = (Hkl - ApproxEnergy*Skl)*f
-                H[l,k] = conj(H[k,l])
-                
-                if grad_k && k>nfru
-                    D[1:npt2,k-nfru,l] = conj(Dk[1:npt2]*f)
-                end
-                if grad_l && l>nfru
-                    D[1:npt2,l-nfru,k] = conj(Dl[1:npt2]*f)
-                end
-            else
-                param.div_by_zero = true
-                param.n_div_by_zero += 1
-                
-                if verbose1
-                    println(trace_f, "\nstore_HS_complex - k: ", k, " l : ", l, " diagS[k]*diagS[l] ", diagS[k]*diagS[l], " <= ", Mini)
-                end
-                
-                return false
-            end
-        end
-    end
-    
+
     return true
 end
 
@@ -787,6 +734,107 @@ function condition_eigenvalues(Evalues)
     return condition
 end
 
+#---------------------------------------------------------------------------------------------------------------
+# gram_metrics() — conditioning of the overlap (Gram) matrix S of the basis: its condition number
+# kappa(S) = lambda_max/lambda_min and its smallest eigenvalue lambda_min. param.S is normalized (unit diagonal), so
+# 0 < lambda_min <= 1 for a linearly independent basis; lambda_min -> 0 as functions become linearly dependent.
+# Also returns v_min = |components| of the lambda_min eigenvector (the functions taking part in the dependence).
+# Returns (kappa_S, lambda_min, v_min); an empty basis returns (1, 1, []).
+#---------------------------------------------------------------------------------------------------------------
+function gram_metrics(; param::Param=param)
+    S = param.S
+    l = size(S, 2)
+    l < 1 && return (1.0, 1.0, Float64[])
+    F = eigen(Hermitian(Matrix(S)))           # real eigenvalues, orthonormal eigenvectors (Hermitian)
+    ev = real(F.values)
+    imin = argmin(ev)
+    lam_min = ev[imin]
+    lam_max = maximum(ev)
+    kappa = lam_min > 0.0 ? lam_max / lam_min : Inf
+    v_min = abs.(F.vectors[:, imin])          # complex modulus of each component (S may be complex Hermitian)
+    return kappa, lam_min, v_min
+end
+
+#---------------------------------------------------------------------------------------------------------------
+# state_weights(c, S) — the weight of each function in the state c: w_i = |c_i (S c)_i| with c'Sc = 1 (the signed terms
+# c_i (S c)_i sum to 1). Invariant under rescaling a function, so the raw and the normalized S give the same weights. A
+# function the state does not use (a "needle", very tight in one direction and very diffuse in another, or an extremely
+# diffuse function) carries 3e-18 or less while lambda_min(S) stays clean; every useful function carries 1e-9 or more.
+# Returns [] when c'Sc is not a positive finite number.
+#---------------------------------------------------------------------------------------------------------------
+function state_weights(c, S)
+    l = length(c)
+    nrm = sqrt(abs(real(dot(c, S * c))))
+    (l < 1 || !(nrm > 0.0) || !isfinite(nrm)) && return Float64[]
+    u = c ./ nrm
+    Su = S * u
+    return Float64[abs(real(conj(u[i]) * Su[i])) for i in 1:l]
+end
+
+# current_state_weights(; param) — the weights of the lowest root of param.H, param.S ([] when the solve fails).
+function current_state_weights(; param::Param=param)
+    S = param.S
+    K = size(S, 2)
+    K < 1 && return Float64[]
+    # Reuse the last solve's lowest-root vector when it is still an eigenvector of the CURRENT (H, S): relative residual
+    # |H c - E S c| / (|E| |S c|) < 1e-8 with E its Rayleigh quotient. That saves a second O(K^3) eigensolve wherever the
+    # guard follows a solve. A stale vector (a path that changed H and S without solving) fails the residual test and
+    # falls through to the eigensolve below; the weights are invariant under the vector's normalization.
+    try
+        V = param.Evectors
+        if V isa AbstractMatrix && size(V, 1) == K && size(V, 2) >= 1
+            j = size(V, 2) == 1 ? 1 : (length(param.Evalues) == size(V, 2) ? argmin(real(param.Evalues)) : 0)
+            if j > 0
+                c = V[:, j]; Hm = Matrix(param.H); Sm = Matrix(S)
+                Sc = Sm * c; nrm = real(dot(c, Sc))
+                if nrm > 0.0 && isfinite(nrm)
+                    E = real(dot(c, Hm * c)) / nrm
+                    r = norm(Hm * c .- E .* Sc) / (abs(E) * norm(Sc))
+                    isfinite(r) && r < 1e-8 && return state_weights(c, Sm)
+                end
+            end
+        end
+    catch
+    end
+    c = try
+        F = eigen(Hermitian(Matrix(param.H)), Hermitian(Matrix(S)))
+        F.vectors[:, argmin(real(F.values))]
+    catch
+        return Float64[]
+    end
+    return state_weights(c, Matrix(S))
+end
+
+# min_state_weight(; param, i) -> (weight, function): the lightest function of the lowest root, or the weight of function
+# i when i > 0. (NaN, 0) when the solve fails: the callers treat NaN as "cannot judge", never as a refusal.
+function min_state_weight(; param::Param=param, i::Int=0)
+    size(param.S, 2) < 1 && return (Inf, 0)
+    w = current_state_weights(; param=param)
+    isempty(w) && return (NaN, 0)
+    i > 0 && return (w[i], i)
+    k = argmin(w)
+    return (w[k], k)
+end
+
+#---------------------------------------------------------------------------------------------------------------
+# report_lambda_floors() — the state of the two overlap-conditioning floors and of the dead-function guard, printed
+# once at the start of a run (console and trace): enl_draw_lambda_min_floor (BASIS_ENL), opt_lambda_min_floor (OPT_CYCLE)
+# and min_state_weight (both). 0 = off.
+#---------------------------------------------------------------------------------------------------------------
+function report_lambda_floors()
+    for (name, what) in ((:enl_draw_lambda_min_floor, "BASIS_ENL refuses an energy-lowering candidate when lambda_min(S) of the enlarged basis is at or below it"),
+                         (:opt_lambda_min_floor, "OPT_CYCLE refuses an energy-lowering step that leaves lambda_min(S) below it"))
+        v = Float64(getfield(param0, name))
+        msg = v > 0.0 ? @sprintf("do_action - %-25s %-8s ON: %s (S normalized)", name, string(v), what) :
+                        @sprintf("do_action - %-25s %-8s OFF: lambda_min(S) is not tested", name, "0")
+        println(msg); println(trace_f, msg)
+    end
+    v = Float64(param0.min_state_weight)
+    msg = v > 0.0 ? @sprintf("do_action - %-25s %-8s ON: BASIS_ENL and OPT_CYCLE refuse a function whose weight in the state is below it", "min_state_weight", string(v)) :
+                    @sprintf("do_action - %-25s %-8s OFF: the weights in the state are not tested", "min_state_weight", "0")
+    println(msg); println(trace_f, msg)
+end
+
 #---------------------------------------------------------------------------------------------------------------------------------------
 # Define print_eigenvalues() that prints eigenvalues, energy of the ground state and energy of first excited states
 #
@@ -802,17 +850,14 @@ end
 #----------------------------------------------------------------------------------------------------------------------------------------
 function print_eigenvalues(Evalues, ApproxEnergy; verbose1=verbose1, GSEP_G=false, GSEP_I=true)
 
+    # H is stored unshifted for both solvers, so the eigenvalues are energies for both
+    GSEP_I = false
+
     #---------------------------------------------
-    # Filter eigenvalues that satisfy:
-    # if GSEP_I, real(Evalues) + ApproxEnergy < 0
-    # else satisfy real(Evalues) < 0
+    # Filter eigenvalues that satisfy real(Evalues) < 0
     #---------------------------------------------
     # https://docs.julialang.org/en/v1/base/collections/#Base.filter
-    if GSEP_I
-        X = filter(x->x<-ApproxEnergy, real(Evalues))
-    else
-        X = filter(x->x<0, real(Evalues))
-    end
+    X = filter(x->x<0, real(Evalues))
 
     len = min(length(X), max_print_H)
     V = X[1:len]
@@ -960,68 +1005,70 @@ function compute_H_S(; param::Param=param, verbose1=verbose1, verbose2=verbose2,
             end
         end
         
-        for k in Nmin:Nmax
-            for l in k:-1:1
-        
-                Hsum = 0.0
-                Ssum = 0.0
-                
-                # If grad_k then compute derivatives of normalized Hkl and Skl with respect to vechLk, dHkl/dvechLk and dSkl/dvechLk 
-                if grad_k
+        # Row-only update (see _OPT_FUNC): the row and the column of function _OPT_FUNC[] of a whole-basis build
+        # (Nmin = 1) without derivatives; otherwise every pair of rows Nmin:Nmax
+        opt_func = (_OPT_FUNC[] > 0 && Nmin == 1 && _OPT_FUNC[] <= Nmax && !grad_k) ? _OPT_FUNC[] : 0
+
+        for (k, l) in _kl_pairs(opt_func, Nmin, Nmax)
+
+            Hsum = 0.0
+            Ssum = 0.0
+
+            # If grad_k then compute derivatives of normalized Hkl and Skl with respect to vechLk, dHkl/dvechLk and dSkl/dvechLk
+            if grad_k
+                if CGL0 || N_C_Pvec
+                    Dksum = zeros(ComplexF64,npt2)
+                else
+                    Dksum = zeros(Float64,npt2)
+                end
+                if l>nfru && l!=k
+                    # grad_l true: compute derivatives of normalized Hkl and Skl with respect to vechLl, dHkl/dvechLl and dSkl/dvechLl
+                    grad_l = true
                     if CGL0 || N_C_Pvec
-                        Dksum = zeros(ComplexF64,npt2)
+                        Dlsum = zeros(ComplexF64,npt2)
                     else
-                        Dksum = zeros(Float64,npt2)
-                    end
-                    if l>nfru && l!=k
-                        # grad_l true: compute derivatives of normalized Hkl and Skl with respect to vechLl, dHkl/dvechLl and dSkl/dvechLl
-                        grad_l = true
-                        if CGL0 || N_C_Pvec
-                            Dlsum = zeros(ComplexF64,npt2)
-                        else
-                            Dlsum = zeros(Float64,npt2)
-                        end
-                    else
-                        grad_l = false
-                        Dlsum = 0.0
+                        Dlsum = zeros(Float64,npt2)
                     end
                 else
-                    Dksum = 0.0
+                    grad_l = false
+                    Dlsum = 0.0
                 end
-            
-                for j in 1:NumYHYTerms
-
-                    coeffs[j] == 0 && continue   # skip truncated (zero-weight) symmetry terms
-
-                    Hkl,Skl,Dk,Dl = MatrixElements(k, l, j, grad_k, grad_l; param=param, verbose1=verbose1, verbose2=verbose2)
-
-                    Hsum += coeffs[j]*Hkl
-                    Ssum += coeffs[j]*Skl
-
-                    # if grad_k then Dk=(dHkl/dvechLk,dSkl/dvechLk)
-                    if grad_k
-                        Dksum += coeffs[j]*Dk
-                    end
-
-                    # if grad_l then Dl=(dHkl/dvechLl,dSkl/dvechLl)
-                    if grad_l && l>nfru && l!=k
-                        Dlsum += coeffs[j]*Dl
-                    end
-
-                end
-        
-                if  l%p == 0 && verbose1
-                    elapsed = time()-start
-                    s = @sprintf("%.2f", elapsed)
-                        
-                    println("$k   $l    $Hsum        $Ssum             $s")
-                    println(trace_f, "$k   $l    $Hsum        $Ssum             $s")
-                end
-            
-                ok = store_HS(k,l,Hsum,Ssum,Dksum,Dlsum,grad_k,grad_l; param=param) # Store and normalize matrix elements Hsum, Ssum, Dksum, Dlsum
+            else
+                Dksum = 0.0
             end
+
+            for j in 1:NumYHYTerms
+
+                coeffs[j] == 0 && continue   # skip truncated (zero-weight) symmetry terms
+
+                Hkl,Skl,Dk,Dl = MatrixElements(k, l, j, grad_k, grad_l; param=param, verbose1=verbose1, verbose2=verbose2)
+
+                Hsum += coeffs[j]*Hkl
+                Ssum += coeffs[j]*Skl
+
+                # if grad_k then Dk=(dHkl/dvechLk,dSkl/dvechLk)
+                if grad_k
+                    Dksum += coeffs[j]*Dk
+                end
+
+                # if grad_l then Dl=(dHkl/dvechLl,dSkl/dvechLl)
+                if grad_l && l>nfru && l!=k
+                    Dlsum += coeffs[j]*Dl
+                end
+
+            end
+
+            if  l%p == 0 && verbose1
+                elapsed = time()-start
+                s = @sprintf("%.2f", elapsed)
+
+                println("$k   $l    $Hsum        $Ssum             $s")
+                println(trace_f, "$k   $l    $Hsum        $Ssum             $s")
+            end
+
+            ok = store_HS(k,l,Hsum,Ssum,Dksum,Dlsum,grad_k,grad_l; param=param) # Store and normalize matrix elements Hsum, Ssum, Dksum, Dlsum
         end
-        
+
         if verbose1
             elapsed = time()-start
             s = @sprintf("%.2f", elapsed)
@@ -1080,176 +1127,95 @@ function compute_H_S(; param::Param=param, verbose1=verbose1, verbose2=verbose2,
         
     return true
 end
-
 #------------------------------------------------------------------------------------------------------------------------------
-# Define GSEPIIS() that solves secular equation 𝐻𝑐=𝐸𝑆𝑐 to find the energy.
-# We use Julia Linear Algebra bunchkaufman function to compute the Bunch-Kaufman factorization of a symmetric matrix to solve 
-# secular equation 𝐻𝑐=𝐸𝑆𝑐, https://docs.julialang.org/en/v1/stdlib/LinearAlgebra/#LinearAlgebra.bunchkaufman
+# GSEPIIS() -- solver "I" (GSEPSolutionMethod = "I"): the lowest root of 𝐻𝑐=𝐸𝑆𝑐 by inverse iteration, the method of
+# ATOM-MOL-nonBO, with the rank of the root certified by the inertia of the shifted matrix.
 #
-# The solution of the system 𝐴𝑥=𝑏 where 𝐴=𝐿∗𝐷∗𝐿𝑇 is found as a result of consecutive solutions of systems 𝐿∗𝑦=𝑏 and 𝐷∗𝐿𝑇∗𝑥=𝑦
+# C = H - sigma S is factorized once per solve: Cholesky when sigma lies below the lowest root (C positive definite),
+# otherwise pivoted Bunch-Kaufman, C = P L D L' P', whose block-diagonal D has as many negative eigenvalues as the pencil
+# has roots below sigma (Sylvester's law of inertia), nu. From the start vector x0 (extended by a zero when the basis has
+# grown by one function, all ones when it does not fit) each pass solves C x = S v and scales x by max|x|. The iteration
+# stops when the change ||x - tau v|| / ||x|| (tau = v'x / v'v) falls to tol, or, for a negative tol, when it stops falling
+# below |tol|; a pass that no longer halves a change below sqrt(eps) has reached the round-off floor and also ends it.
+# E = x'Cx / x'Sx + sigma is the Rayleigh quotient of the converged vector. The iteration converges to the root nearest
+# sigma, whose rank is nu when E < sigma and nu + 1 otherwise (either, when E and sigma agree to 1e-9 relative); it must
+# be root k (k = 1, the lowest).
+# Returns (E, c, passes, change, relative residual ||Hc - ESc|| / ||Hc||) with c'Sc = 1, or nothing when sigma is unusable
+# (zero, not finite, or more than 1e6 times the largest diagonal element of H away), the factorization fails, the
+# iteration does not converge in maxit passes, or the root found is not root k; solve_eigen then takes the dense solve.
 #------------------------------------------------------------------------------------------------------------------------------
 using LinearAlgebra
 
-function GSEPIIS(; param::Param=param, H=H, S=S, verbose1=verbose1, verbose2=verbose2)
-    ok = true
-    Max_iter = GSEPIIS_Max_iter
-    
-    #-----------------------------------
-    # Check that the matrix H is square
-    #------------------------------------
-    n_rows, n_cols = size(H)   
-    if n_rows != n_cols
-        println("Matrix H is not square: dimensions are (", n_rows, " ", n_cols, ")")
-        return false, 0
+# Number of negative eigenvalues of the block-diagonal D of a Bunch-Kaufman factorization (1x1 and Hermitian 2x2 blocks).
+function _bk_negcount(F)
+    D = F.D
+    d = real.(diag(D)); e = D.dl
+    n = length(d); i = 1; c = 0
+    while i <= n
+        if i < n && e[i] != 0
+            a, b = d[i], d[i+1]
+            dt = a * b - abs2(e[i])
+            c += dt < 0 ? 1 : (a + b < 0 ? 2 : 0)
+            i += 2
+        else
+            c += d[i] < 0 ? 1 : 0
+            i += 1
+        end
     end
+    return c
+end
 
-    #--------------
-    # Symmetrize H
-    #--------------
-    H = symm(H)
-    
-    #-----------------------------------
-    # Check that the matrix S is square
-    #------------------------------------
-    n_rows, n_cols = size(S)   
-    if n_rows != n_cols
-        println("Matrix S is not square: dimensions are (", n_rows, " ", n_cols, ")")
-        return false, 0
-    end 
-    
-    #-------------------------------------------
-    # Retrieve parameters from param structure
-    #-------------------------------------------
-    @unpack ApproxEnergy, EigvalTol, LastEigvector = param
-    
-    Evalue = ApproxEnergy
-    
-    #-----------------------------------------------------------------
-    # Compute the Bunch-Kaufman factorization of symmetrized matrix H
-    #-----------------------------------------------------------------
-    try
-        bkfH = bunchkaufman(Symmetric(H, :L)) # Bunch-Kaufman factorization
-    
-        L = bkfH.L  # Get L (unit lower triangular) part of Bunch-Kaufman factorization of H
-        if verbose2
-            println("\nlower triangular part of Bunch-Kaufman factorization of H")
-            show(stdout, "text/plain", L)
-            println(" ")
-        end
-
-        D = bkfH.D  # Get D (diagonal) part of Bunch-Kaufman factorization of H
-        if verbose2
-            println("\nDiagonal part of Bunch-Kaufman factorization of H")
-            show(stdout, "text/plain", D)
-            println(" ")
-        end
-    
-        DLT = D*transpose(L)
-    
-        LDLT = L*DLT
-    
-        ST = transpose(S)
-    
-#--------------------------------------------------------------------------------------------------
-# Do inverse iterations until the process converges with relative accuracy EigvalTol, 
-# or until the number of iterations exceeds the maximum Max_iter
-# The solution of the system A*x=b where A=L*D*LT is found as a result of consecutive solutions of
-# systems L*y=b and D*LT*x=y. We use the Julia \ operation to solve these linear systems.
-#---------------------------------------------------------------------------------------------------
-        x = LastEigvector
-    
-        Diffprev = 10000
-        ok = false
-    
-        for i in 1:Max_iter
-            v = x
-            w = ST*v
-            if verbose2
-                println("\ni: ", i,  " w = np.transpose(S)*v: ")
-                show(stdout, "text/plain", w)
-                println(" ")
-            end
- 
-            y = L\w                           # The \ operation solves the linear solution
-            if verbose2
-                println("\ny = solve(L,w)")
-                show(stdout, "text/plain", y)
-                println(" ")
-            end
-    
-            x = DLT\y
-            if verbose2
-                println("\nx = solve(DLT,y)")
-                show(stdout, "text/plain", x)
-                println(" ")
-            end
-            
-            t1 = maximum(abs.(x))
-            if verbose2
-                println("\nt1: ", t1)
-            end
-        
-            x = x/t1
-            if verbose2
-                println("\nx = x/t1")
-                show(stdout, "text/plain", x)
-                println(" ")
-            end
-        
-            tc = (transpose(x)*v) / (transpose(v)*v)     # tc=(x^{T}v)/(v^{T}v)
-        
-            Diff = norm(x-tc*v) / norm(x)
-            if verbose2
-                println("\nDiff: ", Diff)
-            end
-        
-            if Diff < EigvalTol
-                ok = true
-                if verbose1
-                    println("\nGSEPIIS converged in ", i, " iterations")
-                    println(trace_f, "\nGSEPIIS converged in ", i, " iterations")
-                end
-                break
-            end
-        end
-    
-        if !ok
-            if verbose1
-                println("\nGSEPIIS did not converge after ", Max_iter, " iterations")
-                println(trace_f, "\nGSEPIIS did not converge after ", Max_iter, " iterations")
-                return false, Evalue
-            end
-        end
-        
-        param.LastEigvector=x # Save eigenvector
-    
-        # Compute x^{T}Sx
-        t1 = transpose(x)*S*x
-        if verbose2
-            println("t1 = transpose(x)*S*x: ", t1)
-        end
-        
-        # Compute x^{T}LDLTx
-        t2 = transpose(x)*LDLT*x
-        if verbose2
-            println("t2 = transpose(x)*LDLT*x: ", t2)
-        end
-        
-        # Rayleigh quotient
-        Evalue = (t2/t1) + ApproxEnergy
-        if verbose1
-            println("\nGSEPIIS - Evalue: ", Evalue)
-            println(trace_f, "\nGSEPIIS - Evalue: ", Evalue)
-        end
-    
-        return ok, Evalue
-    
-    catch e
-        println("\nGSEPIIS - bunchkaufman failed")
-        return false, 0
+function GSEPIIS(H, S, sigma, x0, tol, k::Int=1; maxit::Int=GSEPIIS_Max_iter)
+    Hm = Matrix(H); Sm = Matrix(S)
+    Hh = (Hm .+ Hm') ./ 2; Sh = (Sm .+ Sm') ./ 2
+    K = size(Hh, 1)
+    T = eltype(Hh)
+    dmax = maximum(abs.(real.(diag(Hh))))
+    (isfinite(sigma) && sigma != 0.0 && abs(sigma) <= 1.0e6 * max(1.0, dmax)) || return nothing
+    C = Hh .- sigma .* Sh
+    F = cholesky(Hermitian(C); check=false)
+    nu = 0
+    if !issuccess(F)
+        F = bunchkaufman(Hermitian(C); check=false)
+        issuccess(F) || return nothing
+        nu = _bk_negcount(F)
     end
-
-end # function GSEPIIS
+    usable(u) = all(isfinite, u) && any(!iszero, u)
+    v = if length(x0) == K && usable(x0)
+        T.(x0)
+    elseif length(x0) == K - 1 && K > 1 && usable(x0)
+        vcat(T.(x0), zero(T))
+    else
+        ones(T, K)
+    end
+    x = v; chg = Inf; prev = Inf; conv = false; npass = 0
+    fl = sqrt(eps(Float64))
+    for it in 1:maxit
+        x = F \ (Sh * v)
+        t = maximum(abs, x)
+        (isfinite(t) && t > 0.0) || return nothing
+        x = x ./ t
+        tau = dot(v, x) / dot(v, v)
+        chg = norm(x .- tau .* v) / norm(x)
+        npass = it
+        conv = chg == 0.0 || (tol > 0.0 ? (chg <= tol || (chg <= fl && chg > 0.5 * prev)) :
+                                          (chg > prev && chg <= abs(tol)))
+        conv && break
+        prev = chg
+        v = x
+    end
+    conv || return nothing
+    Cx = C * x; Sx = Sh * x
+    t1 = real(dot(x, Sx))
+    (isfinite(t1) && t1 > 0.0) || return nothing
+    Es = real(dot(x, Cx)) / t1
+    E = Es + sigma
+    rank_ok = abs(Es) <= 1.0e-9 * max(1.0, abs(E)) ? (k == nu || k == nu + 1) : k == (Es < 0.0 ? nu : nu + 1)
+    rank_ok || return nothing
+    r = Cx .- Es .* Sx
+    Hx = Cx .+ sigma .* Sx
+    return E, x ./ sqrt(t1), npass, chg, norm(r) / norm(Hx)
+end
 
 #------------------------------------------------------------------------------------------------------------------------------
 # Define solve_eigen() that solves equation 𝐻𝑐=𝐸𝑆𝑐 to find the energy using Julia linear algebra eigen() function which solves
@@ -1284,11 +1250,40 @@ function solve_eigen(; param::Param=param, H=H, S=S, verbose1=verbose1, verbose2
     # Symmetrize H
     #--------------
     H = symm(H)
-    
+
+    #------------------------------------------------------------------------------------------------------------
+    # Solver "I": the lowest root by inverse iteration (GSEPIIS); the dense solve below stands in when it returns
+    # nothing. H is stored unshifted for both solvers.
+    #------------------------------------------------------------------------------------------------------------
+    if GSEP_I
+        # the shift follows the energy of the last solve (CURRENT_ENERGY of inout.txt before the first)
+        param.ApproxEnergy = param.CurrEnergy * param.InvitParameter
+        r = GSEPIIS(H, S, param.ApproxEnergy, param.LastEigvector, param.EigvalTol, 1)
+        if r !== nothing
+            E, c, npass, chg, rres = r
+            param.Evalues = [E]
+            param.Evectors = reshape(c, :, 1)
+            param.LastEigvector = c
+            param.Evalue_eigen = E
+            param.CurrEnergy = E
+            param.condition = NaN
+            if verbose1
+                msg = @sprintf("solve_eigen - inverse iteration: E %.16f, shift %.16f, %d pass(es), change %.1e, relative residual %.1e",
+                               E, param.ApproxEnergy, npass, chg, rres)
+                println(msg); println(trace_f, msg)
+            end
+            return true, E, param.Evalues, NaN
+        end
+        if verbose1
+            msg = @sprintf("solve_eigen - inverse iteration with shift %.16f gave no lowest root: dense solve", param.ApproxEnergy)
+            println(msg); println(trace_f, msg)
+        end
+    end
+
     #------------------------------------------------------------------------------------------------------------
     # Solve with Julia linear algebra eigen function
     # https://docs.julialang.org/en/v1/stdlib/LinearAlgebra/#LinearAlgebra.GeneralizedEigen
-    # the eigenvalues can be obtained via F.values and the eigenvectors as the columns of the matrix F.vectors. 
+    # the eigenvalues can be obtained via F.values and the eigenvectors as the columns of the matrix F.vectors.
     # (The kth eigenvector can be obtained from the slice F.vectors[:, k].)
     #------------------------------------------------------------------------------------------------------------
     F = nothing
@@ -1301,11 +1296,22 @@ function solve_eigen(; param::Param=param, H=H, S=S, verbose1=verbose1, verbose2
         param.Evectors = F.vectors                     # Eigenvectors
         param.Evalues = real(F.values)
         param.Evalue_eigen = minimum(real(F.values))
+        param.CurrEnergy = param.Evalue_eigen          # H is unshifted for both solvers
+        ir = argmin(real(F.values))
 
+        #---------------------------------------------------------------------------------------------------------
+        # Solver "G" with do_GSEPIIS: the inverse iteration from the dense root, as an independent check (verbose1)
+        # Solver "I": the dense solve stood in; the next solve starts from this root, and its shift follows it
+        #---------------------------------------------------------------------------------------------------------
+        if !GSEP_I && do_GSEPIIS && verbose1
+            r = GSEPIIS(H, S, param.Evalue_eigen * param.InvitParameter, param.Evectors[:, ir], param.EigvalTol, 1)
+            msg = r === nothing ? "solve_eigen - inverse-iteration check gave no root" :
+                  @sprintf("solve_eigen - inverse-iteration check: E %.16f, dense %.16f, difference %.1e, %d pass(es)",
+                           r[1], param.Evalue_eigen, r[1] - param.Evalue_eigen, r[3])
+            println(msg); println(trace_f, msg)
+        end
         if GSEP_I
-            param.CurrEnergy = param.Evalue_eigen + param.ApproxEnergy
-        else
-            param.CurrEnergy = param.Evalue_eigen
+            param.LastEigvector = param.Evectors[:, ir]
         end
 
         #----------------------------------------------------------------------------------
@@ -1378,16 +1384,8 @@ function solve_sec(; param::Param=param, H=H, S=S, verbose1=verbose1, verbose2=v
         Evalue_GSEPIIS = CurrEnergy
     end
     
-    #-----------------------------
-    # Solve with GSEPIIS function
-    #-----------------------------
-    if !CGL0 &&!N_C_Pvec && do_GSEPIIS
-        ok, Evalue_GSEPIIS = GSEPIIS(H=H, S=S, verbose1=verbose1, verbose2=verbose2)
-        if ok
-            Evalue_GSEPIIS = max(Evalue_GSEPIIS, param0.TargetEnergy)
-        end
-    end
-    
+    # Solver "I" (inverse iteration, GSEPIIS) and the do_GSEPIIS check now run inside solve_eigen
+
     return ok, param.CurrEnergy, Evalue_GSEPIIS, Evalue_eigen, Evalues, condition
     
 end
@@ -1476,21 +1474,24 @@ function save_state(; param::Param=param, param1::Param=param1)
 end
 
 function restore_state(; param::Param=param, param1::Param=param1)
-    
+    # Every array is COPIED, as save_state does. Assigning by reference made param and param1 share their arrays,
+    # so the next in-place write (optim_nlp stores each trial basis before its accept test) also changed the saved
+    # state, and a rejected step "restored" an already modified basis.
+
     param.ZIndex_used = param1.ZIndex_used
     # Restore Zindex
     if param.ZIndex_used
-        param.ZIndex = param1.ZIndex
+        param.ZIndex = copy(param1.ZIndex)
     end
-    
-    param.NonlinParam = param1.NonlinParam
-        
+
+    param.NonlinParam = copy(param1.NonlinParam)
+
     # Restore H, diagH, S, diagS and D
-    param.H = param1.H
-    param.diagH = param1.diagH
-    param.S = param1.S
-    param.diagS = param1.diagS
-    param.D = param1.D
+    param.H = copy(param1.H)
+    param.diagH = copy(param1.diagH)
+    param.S = copy(param1.S)
+    param.diagS = copy(param1.diagS)
+    param.D = copy(param1.D)
 
     param.CurrEnergy = param1.CurrEnergy
     param.InvitParameter = param1.InvitParameter
@@ -1498,18 +1499,42 @@ function restore_state(; param::Param=param, param1::Param=param1)
     param.EigvalTol = param1.EigvalTol
 
     # Restore LastEigvector
-    param.LastEigvector = param1.LastEigvector
+    param.LastEigvector = copy(param1.LastEigvector)
 
     param.grad_k = param1.grad_k
     param.grad_l = param1.grad_l
 
     # Restore matrix Evectors and Evalues
-    param.Evectors = param1.Evectors
+    param.Evectors = copy(param1.Evectors)
     param.Evalue_eigen = param1.Evalue_eigen
-    param.Evalues = param1.Evalues
+    param.Evalues = copy(param1.Evalues)
     param.condition = param1.condition
     
     return
+end
+
+#--------------------------------------------------------------------------------------------------------------------
+# cap_warning() — warn when the largest |parameter| of the basis rows X (function k = row k; only the rows in `rows`)
+# reaches the fraction param0.nlp_cap_warn_frac of param0.nlp_threshold. A basis enlargement refuses a candidate
+# function whose largest |parameter| exceeds nlp_threshold, and an optimization cycle rejects a step that takes the
+# optimized function past it; only a function that was already above the cap shows a percentage above 100%.
+# No warning when nlp_cap_warn_frac or nlp_threshold is 0.
+# Prints only (console and trace); returns true when it warned.
+#--------------------------------------------------------------------------------------------------------------------
+function cap_warning(where::AbstractString, X; rows=1:size(X, 1))
+    frac = param0.nlp_cap_warn_frac
+    cap = param0.nlp_threshold
+    (frac > 0 && cap > 0 && !isempty(rows)) || return false
+    m, k = 0.0, 0
+    for r in rows, x in view(X, r, :)
+        a = abs(x)
+        a > m && ((m, k) = (a, r))
+    end
+    m >= frac * cap || return false
+    msg = @sprintf("%s - WARNING: max|param| %.4f (function %d) is %.1f%% of nlp_threshold %g; enlargement candidates and optimization steps above nlp_threshold are refused",
+                   where, m, k, 100 * m / cap, cap)
+    println(msg); println(trace_f, msg)
+    return true
 end
 
 #--------------------------------------------------------------------------------------------------------------------
@@ -1535,6 +1560,19 @@ function show_status(; param::Param=param, verbose1=verbose1, verbose2=verbose2)
     println(trace_f, "Eigenvalue tolerance: ", param.EigvalTol, " Overlap threshold: ", param0.overlap_threshold,
     " Condition: ", s, " Condition maximum threshold: ", param0.condition_max)
     println(trace_f, "Maximum magnitude of non-linear basis set parameters: ", s1, " Non-linear basis set parameter threshold: ", param0.nlp_threshold)
+    # The lightest function of the state and its weight (guard on or off). Below 1e-12 the state does not use the
+    # function: lambda_min(S) stays clean, but the Float64 solve loses digits.
+    if size(param.S, 2) > 0 && gram_metrics(; param=param)[2] > 1.0e-10
+        sw, swi = min_state_weight(; param=param)
+        if isfinite(sw) && swi > 0
+            sw_msg = @sprintf("State weights: lightest function %d, weight %.2E%s", swi, sw,
+                              param0.min_state_weight > 0.0 ? @sprintf(" (min_state_weight %.0E%s)", param0.min_state_weight,
+                                                                      sw < param0.min_state_weight ? ": DEAD FUNCTION, prune it" : "") :
+                              (sw < 1.0e-12 ? ": DEAD FUNCTION (below 1E-12), prune it" : ""))
+            println(sw_msg); println(trace_f, sw_msg)
+        end
+    end
+    cap_warning("show_status", param.NonlinParam)
 
     # Show maximum overlap between functions
     i_S, j_S, max_S = max_overlap(; param=param, verbose1=verbose1, verbose2=verbose2)
@@ -1571,6 +1609,30 @@ end
 # [ATOMMOLnonBO] S. Bubin, L. Adamowicz, *Computer program* `atom-mol-nonBO`…, J. Chem. Phys. **152**, 204102 (2020). 
 # [doi:10.1063/1.5144268](https://doi.org/10.1063/1.5144268) · [GitHub](https://github.com/sbubin/ATOM-MOL-nonBO)
 #---------------------------------------------------------------------------------------------------------------------
+# A template row must hold a function: the slots this enlargement is filling (all zero before their first candidate)
+# are never used as templates. A redraw consumes random numbers only when an empty row was drawn.
+_template_populated(NonlinParam_t, k::Int) = any(!iszero, view(NonlinParam_t, k, :))
+
+# stoch_nlp's own candidate draws use the same rule, deterministically (no random numbers): template row k is usable
+# when it is populated and, if the templates are the basis itself (same), it is not one of the slots Kstart:Kstop being
+# filled. Otherwise the next usable row is taken, cyclically; k itself is returned when no row is usable (empty basis).
+_template_usable(T, k, same, Kstart, Kstop) = _template_populated(T, k) && !(same && Kstart <= k <= Kstop)
+function _next_template(k::Int, T, size_t::Int, same::Bool, Kstart::Int, Kstop::Int)
+    for s in 0:size_t-1
+        kk = mod(k - 1 + s, size_t) + 1
+        _template_usable(T, kk, same, Kstart, Kstop) && return kk
+    end
+    return k
+end
+# the same along the order ix: the position (not the row) of the next usable template from position p
+function _next_template_pos(p::Int, ix, T, size_t::Int, same::Bool, Kstart::Int, Kstop::Int)
+    for s in 0:size_t-1
+        pp = mod(p - 1 + s, size_t) + 1
+        _template_usable(T, ix[pp], same, Kstart, Kstop) && return pp
+    end
+    return mod(p - 1, size_t) + 1
+end
+
 function gen_trial_param!(param::Param, NonlinParam_t, size_t::Int, Kstart::Int, Kstop::Int)
     npt  = param.npt
     np   = Int(param.n*(param.n + 1)/2)
@@ -1597,6 +1659,10 @@ function gen_trial_param!(param::Param, NonlinParam_t, size_t::Int, Kstart::Int,
         method1 = rand() < p1
         for (c, i) in enumerate(Kstart:Kstop)
             k = floor(Int, rand()*size_t) + 1
+            ntry = 0
+            while !_template_populated(NonlinParam_t, k) && ntry < 100
+                k = floor(Int, rand()*size_t) + 1; ntry += 1
+            end
             ksel[c] = k
             if method1
                 param.NonlinParam[i, :] = (s1 .* randn(npt) .+ 1.0) .* NonlinParam_t[k, :]
@@ -1610,6 +1676,10 @@ function gen_trial_param!(param::Param, NonlinParam_t, size_t::Int, Kstart::Int,
         end
     else
         k0 = floor(Int, rand()*(size_t - nfun + 1)) + 1   # consecutive block start
+        ntry = 0
+        while !all(k -> _template_populated(NonlinParam_t, k), k0:k0+nfun-1) && ntry < 100
+            k0 = floor(Int, rand()*(size_t - nfun + 1)) + 1; ntry += 1
+        end
         if rand() < p1
             for (c, i) in enumerate(Kstart:Kstop)
                 k = k0 + (c - 1); ksel[c] = k
@@ -1633,6 +1703,9 @@ end
 # Define stoch_nlp() that randomly selects non linear basis set parameters
 #--------------------------------------------------------------------------
 function stoch_nlp(; param::Param=param, Kstart=1, Kstop=1, MaxEnergyEval=100, seed=nothing, verbose1=verbose1, verbose2=verbose2)
+
+    # The zero-norm budget below (more than ten in one call ends the search) counts this call's candidates only
+    param.n_div_by_zero = 0
 
     #------------------------------------------
     # Exit if param.CurrEnergy <= param0.TargetEnergy
@@ -1748,6 +1821,8 @@ function stoch_nlp(; param::Param=param, Kstart=1, Kstop=1, MaxEnergyEval=100, s
 
         println(trace_f, "Maximum magnitude of non-linear basis set parameters: ", s1, " Non-linear basis set parameter threshold: ", nlp_threshold)
     end
+    # the functions kept (not the slots Kstart:Kstop the candidates fill)
+    cap_warning("stoch_nlp", param.NonlinParam; rows=setdiff(1:size(param.NonlinParam, 1), Kstart:Kstop))
     
     #--------------------------------------------------------------------------
     # Copy eigen values, current energy, NonLinParam, ZIndex, H and S matrices
@@ -1782,9 +1857,15 @@ function stoch_nlp(; param::Param=param, Kstart=1, Kstop=1, MaxEnergyEval=100, s
     # pseudoparticles are all BFPI rows whose indices are <= n: rows 1-35 (all C(7,3)=35 triples) for
     # Nitrogen, n=7.)
     ZIndex_t_defined = false
-    if param.nlp0 || Kstop > size_db
+    # The templates are NonlinParam_db when the action's nlp0 is false and NonlinParam_db_file was read, whatever its size
+    # (template positions wrap around size_t); otherwise the current basis.
+    if param0.nlp0 || !param.db_loaded
         NonlinParam_t = param.NonlinParam
         size_t = cbs
+        if !param0.nlp0 && verbose1
+            println("stoch_nlp - templates: the current basis (NonlinParam_db not read)")
+            println(trace_f, "stoch_nlp - templates: the current basis (NonlinParam_db not read)")
+        end
 
         if param.ZIndex_used
             ZIndex_t = param.ZIndex
@@ -1793,6 +1874,10 @@ function stoch_nlp(; param::Param=param, Kstart=1, Kstop=1, MaxEnergyEval=100, s
     else
         NonlinParam_t = param.NonlinParam_db
         size_t = size_db
+        if verbose1
+            println("stoch_nlp - templates: the ", size_db, " functions of NonlinParam_db")
+            println(trace_f, "stoch_nlp - templates: the ", size_db, " functions of NonlinParam_db")
+        end
 
         if param.ZIndex_used && param.ZIndex_used_db
             ZIndex_t = param.ZIndex_db
@@ -1818,10 +1903,13 @@ function stoch_nlp(; param::Param=param, Kstart=1, Kstop=1, MaxEnergyEval=100, s
     
     ok = true
     found = false
+    n_ovl_full = 0   # energy-lowering candidates refused by overlap_threshold
+    n_lam_draw = 0   # energy-lowering candidates refused by enl_draw_lambda_min_floor
+    n_sw_draw = 0    # energy-lowering candidates refused by min_state_weight
 
     # Initialize number of energy evaluations
     neval = 0
-    
+
     for u in 1:MaxEnergyEval
         neval += 1
         #--------------------------------------------------------------------------------------------
@@ -1842,10 +1930,10 @@ function stoch_nlp(; param::Param=param, Kstart=1, Kstop=1, MaxEnergyEval=100, s
                 end
             else
                 x = rand(Float64,(nfunc, param.npt)) - shift
-                r = rand(0.8:1.2)
+                r = 0.8 + 0.4*rand()   # uniform in [0.8, 1.2) (rand(0.8:1.2) is always 0.8)
 
-                # Get one basis set parameter from NonlinParam
-                v = mod(u,size_t) + 1
+                # Get one basis set parameter from NonlinParam (a populated row that is not being filled)
+                v = _next_template(mod(u,size_t) + 1, NonlinParam_t, size_t, NonlinParam_t === param.NonlinParam, Kstart, Kstop)
                 param.NonlinParam[Kstop,:] = r.*(param0.coeff_nlp.*x[1,:] + NonlinParam_t[v,:])
 
                 # Copy ZIndex from the template (only when a valid template ZIndex array was set up),
@@ -1876,14 +1964,16 @@ function stoch_nlp(; param::Param=param, Kstart=1, Kstop=1, MaxEnergyEval=100, s
                 # Set up items from Kstart to Kstop in NonlinParam
                 for i in Kstart:Kstop
                     x = rand(Float64,(nfunc, param.npt)) - shift
-                    r = rand(0.8:1.2)
-                    m = minimum(abs.(NonlinParam_t[ix[i],:]))
-                    param.NonlinParam[i,:] = r.*(m.*param0.coeff_nlp.*x[i-Kstart+1,:] + NonlinParam_t[ix[i],:])
+                    r = 0.8 + 0.4*rand()   # uniform in [0.8, 1.2) (rand(0.8:1.2) is always 0.8)
+                    # template: a populated row that is not being filled (the next one in the ix order otherwise)
+                    t = ix[_next_template_pos(i, ix, NonlinParam_t, size_t, NonlinParam_t === param.NonlinParam, Kstart, Kstop)]
+                    m = minimum(abs.(NonlinParam_t[t,:]))
+                    param.NonlinParam[i,:] = r.*(m.*param0.coeff_nlp.*x[i-Kstart+1,:] + NonlinParam_t[t,:])
 
                     # Copy ZIndex from the template (only when a valid template ZIndex array was set up),
                     # so the new function inherits the template's prefactor index (a valid BFPI row).
                     if ZIndex_t_defined
-                        param.ZIndex[i] = ZIndex_t[ix[i]]
+                        param.ZIndex[i] = ZIndex_t[t]
                     end
                 end
             end
@@ -1918,7 +2008,7 @@ function stoch_nlp(; param::Param=param, Kstart=1, Kstop=1, MaxEnergyEval=100, s
         #----------------------------------------------------------------------------------------------------
         # If the minimum distance between functions is below dist_func_threshold, continue to next iteration
         #----------------------------------------------------------------------------------------------------
-        elseif dist_func[perm_func[1]] < param0.dist_func_threshold
+        elseif !isempty(perm_func) && dist_func[perm_func[1]] < param0.dist_func_threshold   # no pair with one function
             continue
 
         #--------------------------------------------------------------------------
@@ -1930,12 +2020,12 @@ function stoch_nlp(; param::Param=param, Kstart=1, Kstop=1, MaxEnergyEval=100, s
         #--------------------------------------------------------------------------------------------------------
         # If the maximum magnitude of the non-linear basis set parameters exceeds nlp_threshold, print a message
         #--------------------------------------------------------------------------------------------------------
-        elseif test_nlp && maximum(abs.(param.NonlinParam)) > nlp_threshold
+        elseif test_nlp && maximum(abs.(param.NonlinParam[Kstart:Kstop, :])) > nlp_threshold   # the candidate(s) only
             if verbose2
-                println("\nMaximum magnitude of non-linear basis set parameters ", maximum(abs.(param.NonlinParam)), 
-                    " exceeds non-linear coefficient threshold ", LinCoeffThreshold)
-                println(trace_f, "\nstoch_nlp - Maximum magnitude of non-linear basis set parameters ", maximum(abs.(param.NonlinParam)),
-                    " exceeds non-linear coefficient threshold ", LinCoeffThreshold)
+                println("\nMaximum magnitude of non-linear basis set parameters ", maximum(abs.(param.NonlinParam[Kstart:Kstop, :])),
+                    " exceeds non-linear coefficient threshold ", nlp_threshold)
+                println(trace_f, "\nstoch_nlp - Maximum magnitude of non-linear basis set parameters ", maximum(abs.(param.NonlinParam[Kstart:Kstop, :])),
+                    " exceeds non-linear coefficient threshold ", nlp_threshold)
             end
                 
         #-------------------------------------------------------
@@ -1973,26 +2063,47 @@ function stoch_nlp(; param::Param=param, Kstart=1, Kstop=1, MaxEnergyEval=100, s
         #----------------------------------------------------------------------------------------------------------
         # If a lower value of the energy is found, copy current energy, eigenvector, NonLinParam, H and S matrices
         #----------------------------------------------------------------------------------------------------------
-        elseif param.CurrEnergy < CurrEnergy - param.EigvalTol
+        elseif param.CurrEnergy < CurrEnergy - abs(param.EigvalTol)
 
             # Compute H and S matrices and solve secular equation with the complete basis set
             param.Nmin = 1
             ok = compute_and_solve(; param=param, verbose1=false, verbose2=false, print=false, H_name=nothing, S_name=nothing)
 
-            if param.CurrEnergy >= CurrEnergy - param.EigvalTol
+            if param.CurrEnergy >= CurrEnergy - abs(param.EigvalTol)
                 continue
             end
 
             # Get maximum overlap between functions
             ok_overlap = true
             if test_overlap 
-                ok_overlap, ii, jj, max_S = max_overlap(; param=param, verbose1=false, verbose2=verbose2)
+                ok_overlap, _ = own_overlap(Kstart, Kstop; param=param)
             end
 
             #------------------------------------------------------------------
             # If the overlap exceeds threshold, continue to the next iteration
             #------------------------------------------------------------------
             if !ok_overlap
+                n_ovl_full += 1
+                continue
+
+            #------------------------------------------------------------------------------------------------
+            # If lambda_min of the normalized S of the enlarged basis is at or below enl_draw_lambda_min_floor
+            # (S near-singular or indefinite), continue to the next iteration
+            #------------------------------------------------------------------------------------------------
+            elseif param0.enl_draw_lambda_min_floor > 0.0 &&
+                   gram_metrics(; param=param)[2] <= param0.enl_draw_lambda_min_floor
+                n_lam_draw += 1
+                continue
+
+            #------------------------------------------------------------------------------------------------
+            # If a drawn function carries a weight in the state below min_state_weight (a function the state
+            # does not use), continue to the next iteration. A failed solve cannot judge and refuses nothing.
+            #------------------------------------------------------------------------------------------------
+            elseif param0.min_state_weight > 0.0 &&
+                   (let w = current_state_weights(; param=param)
+                        !isempty(w) && any(k -> w[k] < param0.min_state_weight, Kstart:Kstop)
+                    end)
+                n_sw_draw += 1
                 continue
 
             #------------------------------------------------------------------------------------------------
@@ -2020,7 +2131,7 @@ function stoch_nlp(; param::Param=param, Kstart=1, Kstop=1, MaxEnergyEval=100, s
                 # If there are at least two eigenvalues and the absolute value of their difference is less 
                 # than twice the eigenvalue tolerance, then print a message
                 #------------------------------------------------------------------------------------------
-                if size(param.Evalues)[1] > 1 && abs(param.Evalues[1] - param.Evalues[2]) < 2.0 * param.EigvalTol
+                if size(param.Evalues)[1] > 1 && abs(param.Evalues[1] - param.Evalues[2]) < 2.0 * abs(param.EigvalTol)
                     if verbose1
                         println(u, "         ", real(param.Evalues[1]), " ", real(param.Evalues[2]), " degenerate state", s_degenerate)
                         println(trace_f, u, "         ", real(param.Evalues[1]), " ", real(param.Evalues[2]), " degenerate state", s_degenerate)
@@ -2069,7 +2180,30 @@ function stoch_nlp(; param::Param=param, Kstart=1, Kstop=1, MaxEnergyEval=100, s
         end
     end
 
-    
+    # Draw count and refusals, for the STALL report of do_action when no draw is kept.
+    _ENL_REFUSALS[] = (n_eval = MaxEnergyEval, n_lam = n_lam_draw, n_ovl = n_ovl_full, n_sw = n_sw_draw)
+
+    # Report how many energy-lowering candidates enl_draw_lambda_min_floor refused.
+    if n_lam_draw > 0 && verbose1
+        msg = string("\nstoch_nlp - ", n_lam_draw, " energy-lowering candidate(s) refused: lambda_min(S) of the enlarged basis at or below enl_draw_lambda_min_floor ",
+                     param0.enl_draw_lambda_min_floor)
+        println(msg); println(trace_f, msg)
+    end
+
+    # Report how many energy-lowering candidates min_state_weight refused.
+    if n_sw_draw > 0 && verbose1
+        msg = string("\nstoch_nlp - ", n_sw_draw, " energy-lowering candidate(s) refused: a drawn function's weight in the state below min_state_weight ",
+                     param0.min_state_weight)
+        println(msg); println(trace_f, msg)
+    end
+
+    # Report how many energy-lowering candidates overlap_threshold refused.
+    if n_ovl_full > 0 && verbose1
+        msg = string("\nstoch_nlp - ", n_ovl_full, " energy-lowering candidate(s) refused: new-function overlap above overlap_threshold ",
+                     param0.overlap_threshold)
+        println(msg); println(trace_f, msg)
+    end
+
     #-------------------------------------------------------------------------------------
     # Update param data structure with saved values which can be either of the following:
     # - values saved before entering the loop if no lower energy was found
@@ -2183,18 +2317,22 @@ function do_basis_repl(action_item; param::Param=param, verbose1=verbose1, verbo
     #------------------------------------------------
     # Randomly select functions from Kstart to Kstop
     #------------------------------------------------
+    # A trial that finds no lower energy ends the trials; the gains of the earlier trials are kept and reported
+    any_ok = false
     for k in 1:ntrials
         if verbose1
             println("\nTrial: $k out of $ntrials")
             println(trace_f, "\nTrial: $k out of $ntrials")
         end
-        
+
         ok, neval = stoch_nlp(Kstart=Kstart, Kstop=Kstop, MaxEnergyEval=MaxEnergyEval, seed=seed, verbose1=verbose1, verbose2=verbose2)
-        
+
         if !ok
             break
         end
+        any_ok = true
     end
+    ok = any_ok
 
     if ok
         #-------------------------------
@@ -2228,6 +2366,20 @@ function do_basis_enl(action_item; param::Param=param, verbose1=verbose1, verbos
     #------------------------------
     it.Kstart = param.cbs + 1
 
+    _ENL_REFUSALS[] = (n_eval = 0, n_lam = 0, n_ovl = 0, n_sw = 0)
+    _ENL_STALL_NOTE[] = ""
+    # A basis already at or below enl_draw_lambda_min_floor cannot grow by a random draw: by eigenvalue interlacing,
+    # lambda_min(S) of the enlarged normalized overlap is at most that of the current basis, so every draw would be
+    # refused. With stall_stop, stop here instead of spending MaxEnergyEval evaluations to find that out.
+    if param0.stall_stop && it.Type == basis_enl && param0.enl_draw_lambda_min_floor > 0.0 && param.cbs > 0 && !isempty(param.S)
+        lam_now = gram_metrics(; param=param)[2]
+        if lam_now <= param0.enl_draw_lambda_min_floor
+            _ENL_STALL_NOTE[] = @sprintf("lambda_min(S) of the K = %d basis is %s, at or below enl_draw_lambda_min_floor %s; no enlarged basis can rise above it (eigenvalue interlacing), so no draw was made",
+                                         param.cbs, lam_now, param0.enl_draw_lambda_min_floor)
+            return false
+        end
+    end
+
     #------------------------------------------------------
     # Get Kstart, Kstop, MaxEnergyEval, nlp0 and coeff_nlp
     #------------------------------------------------------
@@ -2244,8 +2396,8 @@ function do_basis_enl(action_item; param::Param=param, verbose1=verbose1, verbos
     nfa = max(it.nfa, it.Kstart)
     
     if verbose1
-        println("\ndo_basis_enl - Enlarging basis from $(Kstart-1) to $nfa seed: $seed")
-        println(trace_f, "\ndo_basis_enl - Enlarging basis from $(Kstart-1) to $nfa seed: $seed")
+        println("\ndo_basis_enl - Enlarging basis from $(Kstart-1) to $nfa seed: $(it.seed)")
+        println(trace_f, "\ndo_basis_enl - Enlarging basis from $(Kstart-1) to $nfa seed: $(it.seed)")
     end
     
     #----------------------------
@@ -2330,19 +2482,42 @@ function do_basis_enl(action_item; param::Param=param, verbose1=verbose1, verbos
         #------------------------------------------------------------------
         # Call stoch_nlp to randomly select functions from Kstart to Kstop
         #------------------------------------------------------------------
+        # Up to ntrials trials. A trial that finds no lower energy ends the trials, and what the earlier trials found is
+        # kept; only when trial 1 finds nothing does the enlargement fail (and the caller restore the old basis).
+        # (stoch_nlp restores its own entry state when it finds nothing; the snapshot keeps this rule correct anyway.)
         ntrials = it.ntrials
+        any_ok = false; neval_tot = 0
+        snap = nothing; snap_idx = (0, 0, 0, 0)
         for k in 1:ntrials
             if verbose1
                 println("\nTrial: $k out of $ntrials")
                 println(trace_f, "\nTrial: $k out of $ntrials")
             end
-        
-            ok, neval = stoch_nlp(Kstart=Kstart, Kstop=Kstop, MaxEnergyEval=MaxEnergyEval, seed=it.seed, verbose1=verbose1, verbose2=verbose2)
 
-            if !ok
+            ok, neval = stoch_nlp(Kstart=Kstart, Kstop=Kstop, MaxEnergyEval=MaxEnergyEval, seed=it.seed, verbose1=verbose1, verbose2=verbose2)
+            neval_tot += neval
+
+            if ok
+                any_ok = true
+                if k < ntrials
+                    snap === nothing && (snap = typeof(param)())
+                    save_state(; param=param, param1=snap)          # copies every array
+                    snap_idx = (param.nfru, param.Nmin, param.Nmax, param.cbs)
+                end
+            else
+                if any_ok
+                    restore_state(; param=param, param1=snap)
+                    param.nfru, param.Nmin, param.Nmax, param.cbs = snap_idx
+                    if verbose1
+                        msg = "do_basis_enl - trial $k of $ntrials found no lower energy: the trials end, keeping the basis of trial $(k-1) (E = $(param.CurrEnergy))"
+                        println("\n", msg); println(trace_f, "\n", msg)
+                    end
+                end
                 break
             end
         end
+        ok = any_ok
+        neval = neval_tot
 
     else
         #------------------------------------------------------------------------------
@@ -2429,6 +2604,37 @@ function do_basis_enl(action_item; param::Param=param, verbose1=verbose1, verbos
     
 end # function do_basis_enl
 
+#--------------------------------------------------------------------------------------------------------------------
+# full_rebuild_check() — rebuild H and S in full for the current basis and compare them with the stored matrices
+# (after row-only updates, see _OPT_FUNC). Prints the largest element differences (S includes the stored diagonal
+# overlaps diagS). When the matrices differ, the full build is kept, the eigenproblem is solved again, and a WARNING is
+# printed if the energy moves by more than 1e-10*|E|. Returns the largest difference (Inf if the full build failed).
+#--------------------------------------------------------------------------------------------------------------------
+function full_rebuild_check(label::AbstractString; param::Param=param)
+    H0 = copy(param.H); S0 = copy(param.S); dS0 = copy(param.diagS); E0 = param.CurrEnergy
+    _OPT_FUNC[] = 0
+    param.Nmin = 1
+    ok = compute_H_S(; param=param, verbose1=false, verbose2=false, print=false)
+    dH = maximum(abs.(param.H .- H0))
+    dS = max(maximum(abs.(param.S .- S0)), maximum(abs.(param.diagS .- dS0)))
+    d = ok ? max(dH, dS) : Inf
+    msg = @sprintf("full_rebuild_check (%s): max_abs_diff %.3e (H %.3e, S %.3e) between the stored H, S and a full build",
+                   label, d, dH, dS)
+    println(msg); println(trace_f, msg)
+    if !(d == 0)
+        ok2, = solve_eigen(; param=param, H=param.H, S=param.S, verbose1=false, verbose2=false)
+        dE = ok2 ? param.CurrEnergy - E0 : NaN
+        msg = @sprintf("full_rebuild_check (%s): energy of the full build %.16f, stored %.16f, difference %.3e",
+                       label, real(param.CurrEnergy), real(E0), real(dE))
+        println(msg); println(trace_f, msg)
+        if !(abs(dE) <= 1e-10*abs(E0))
+            msg = "WARNING: full_rebuild_check ($label): the energy of the full build differs from the stored one by more than 1e-10*|E|"
+            println(msg); println(trace_f, msg)
+        end
+    end
+    return d
+end
+
 #--------------------------------------------------------------------------------------------------------
 # Define loss_nlp() that takes as input a basis element with index param.nfru, calls compute_and_solve()
 # and returns param.CurrEnergy as loss (variational energy minimization).
@@ -2448,7 +2654,16 @@ end # function do_basis_enl
 function loss_nlp(x::Vector{Float64}; param::Param=param, verbose1=verbose1, verbose2=verbose2)
     param.NonlinParam[param.nfru,:] = x
     param.Nmin = 1
+    div_by_zero = param.div_by_zero
+    param.div_by_zero = false
     ok = compute_and_solve(; param=param, verbose1=false, verbose2=false, print=false, H_name=nothing, S_name=nothing)
+
+    # A failed evaluation (an element not stored, the eigenproblem not solved, or an energy that is not finite) has no
+    # energy for x: param.CurrEnergy still holds the previous evaluation's. Its loss is Inf, so the line search backs
+    # out of x and optim_nlp() rejects x as a minimizer.
+    failed = !ok || param.div_by_zero || !isfinite(param.CurrEnergy)
+    param.div_by_zero = div_by_zero
+    failed && return Inf
 
     E = param.CurrEnergy
     loss::Float64 = E >= param0.TargetEnergy ? E : 2.0 * param0.TargetEnergy - E
@@ -2468,9 +2683,9 @@ end
 # exactly to 2 c_i Σ_l c_l (gH_l - E gS_l). The active coeffs match loss_nlp (truncated during the BFGS search), and
 # the collapse-guard sign is mirrored so this is exactly d(loss)/dx.
 #
-# Verified against central finite differences of loss_nlp: N_Pvec (real, N_test/grad_check.jl) and N_C_Pvec
-# (complex, incl. a nonzero-B trial, N_C_Pvec_test/grad_check*.jl) both agree to ~1e-7. Passed to Optim only when
-# param0.analytic_grad is true; otherwise Optim uses its finite-difference gradient (unchanged default).
+# Checked against central finite differences of loss_nlp (N_Pvec, 3 functions, full operator):
+# relative difference 4e-8, 0.37 of the finite-difference time. Passed to Optim only when param0.analytic_grad is true;
+# otherwise Optim uses its finite-difference gradient (unchanged default).
 #-------------------------------------------------------------------------------------------------------------------
 function loss_grad!(G, x; param::Param=param, verbose1=verbose1)
     i   = param.nfru
@@ -2498,8 +2713,22 @@ function loss_grad!(G, x; param::Param=param, verbose1=verbose1)
         Hr[k,l] = h; Hr[l,k] = conj(h); Sr[k,l] = s; Sr[l,k] = conj(s)
     end
 
-    F  = eigen(Hermitian(Hr), Hermitian(Sr))     # real eigenvalues; S-normalized eigenvectors (c'Sr c = 1)
-    gi = argmin(F.values); E = real(F.values[gi]); c = F.vectors[:, gi]
+    # The Hermitian/Hermitian solver (Cholesky of Sr) throws PosDefException when a trial step makes Sr lose positive
+    # definiteness. Fall back to the general (QZ) generalized eigensolver, which does not factor Sr, so a finite
+    # gradient is returned and the line search backs out instead of ending the whole optimization.
+    local E, c
+    try
+        F  = eigen(Hermitian(Hr), Hermitian(Sr))     # real eigenvalues; S-normalized eigenvectors (c'Sr c = 1)
+        gi = argmin(F.values); E = real(F.values[gi]); c = F.vectors[:, gi]
+    catch err
+        err isa LinearAlgebra.PosDefException || rethrow()
+        Fg = eigen(Hr, Sr)
+        gi = argmin([isfinite(real(v)) ? real(v) : Inf for v in Fg.values])
+        E  = real(Fg.values[gi])
+        c  = T <: Real ? real.(Fg.vectors[:, gi]) : Fg.vectors[:, gi]
+        nrm = abs(real(c' * Sr * c))                 # renormalize to |c'Sr c| = 1 (best effort)
+        nrm > Mini && (c = c ./ sqrt(nrm))
+    end
 
     # sv = Σ_l c[l] (gH_l - E gS_l), where gH_l, gS_l = Σ_j coeffs[j] d(H_il, S_il)/dvechL_i from the AD Dk.
     sv = zeros(T, np)
@@ -2527,6 +2756,14 @@ function loss_grad!(G, x; param::Param=param, verbose1=verbose1)
         grad[np1+1:np] .= 0.0
     end
 
+    # The optimizer can carry the full 2*np1 vector (real vechL + B) while the gradient spans only the np1 real
+    # parameters, when real-only basis rows reset param.npt to np1 for a complex method. The other parameters have
+    # zero gradient: pad (or trim) to the optimizer's width. A no-op when the widths match.
+    if length(grad) < length(G)
+        grad = vcat(grad, zeros(eltype(grad), length(G) - length(grad)))
+    elseif length(grad) > length(G)
+        grad = grad[1:length(G)]
+    end
     G .= grad
     return G
 end
@@ -2594,14 +2831,20 @@ function optim_nlp(Kstart, Kstop, ncycles; param::Param=param, verbose1=verbose1
         _YHYCOEFF_TRUNC[] = Int64[]
     end
 
-    # Compute initial loss (full operator)
+    # Row-only update of the function being optimized (see _OPT_FUNC). Not under symmetry-term truncation (the stored
+    # elements use the full operator, the search the truncated one) nor with the "symmetry terms" method (norm_HS
+    # normalizes the whole matrices).
+    row_update = param0.row_update && basis && T0 == 0
+    _OPT_FUNC[] = 0
+
+    # Compute initial loss (full operator, full build of H and S)
     param.nfru = 1
     loss = loss_nlp(param.NonlinParam[param.nfru,:]; param=param, verbose1=verbose1)
 
     #-------------------------------------------------------------------------------------------------
     # Decide whether to use the analytic gradient. It requires a matelem that returns a vector Dk;
     # probe the active matelem once. If analytic_grad is requested but the matelem returns a scalar
-    # (e.g. the complex N_C_Pvec matelem, which has no AD gradient yet), fall back to Optim's finite
+    # (the RGL0, CGL0 and RGL1 matelems, which return no derivatives), fall back to Optim's finite
     # differences with a warning instead of crashing in loss_grad!.
     #-------------------------------------------------------------------------------------------------
     use_analytic = param0.analytic_grad
@@ -2639,9 +2882,22 @@ function optim_nlp(Kstart, Kstop, ncycles; param::Param=param, verbose1=verbose1
         # Total energy improvement accumulated this cycle (drives the threshold ramp).
         cycle_improvement = 0.0
 
+        # Functions of this cycle whose lower energy the nlp_threshold cap refused.
+        n_cap_rejected = 0
+
+        # Functions of this cycle whose lower energy opt_lambda_min_floor refused.
+        n_lam_rejected = 0
+
+        # Functions of this cycle whose lower energy min_state_weight refused.
+        n_sw_rejected = 0
+
         for i in Kstart:Kstop
 
             param.nfru = i
+            if row_update
+                _OPT_FUNC[] = i   # each evaluation rebuilds row and column i only
+                _ROW_UPDATES_MADE[] = true
+            end
             _TRUNCATE[] = true    # cheap, partially symmetrized surface for the BFGS search only
             opts = Optim.Options(iterations = param0.optim_iter, show_warnings = true, time_limit = param0.optim_time_limit)
             if use_analytic
@@ -2655,10 +2911,43 @@ function optim_nlp(Kstart, Kstop, ncycles; param::Param=param, verbose1=verbose1
             # Compute loss (full operator) for the accept/reject decision and the reported energy
             loss_ = loss_nlp(param.NonlinParam[i,:]; param=param, verbose1=verbose1)
 
+            # The cap of a basis enlargement holds for the optimized function too: a step that takes its largest
+            # |parameter| past nlp_threshold is rejected, so a cycle cannot carry a function beyond the cap.
+            # nlp_threshold = 0 disables the cap.
+            max_par = maximum(abs.(param.NonlinParam[i,:]))
+            ok_nlp = param0.nlp_threshold <= 0.0 || max_par <= param0.nlp_threshold
+
+            # Overlap conditioning (opt_lambda_min_floor > 0): a step that leaves lambda_min of the normalized S of the
+            # basis below the floor is rejected. param.S is the full-operator S of the evaluation above. 0 = off.
+            lam_opt = NaN
+            ok_lam = true
+            if param0.opt_lambda_min_floor > 0.0
+                _, lam_opt, _ = gram_metrics(; param=param)
+                lam_opt < param0.opt_lambda_min_floor && (ok_lam = false)
+            end
+
+            # Dead-function guard (min_state_weight > 0): the optimized function i must keep its weight in the state at
+            # or above the floor. Only function i is judged, so a basis that already holds a dead function is not frozen.
+            # A failed solve (NaN) cannot judge and refuses nothing.
+            sw_opt = NaN
+            ok_sw = true
+            if param0.min_state_weight > 0.0
+                sw_opt, _ = min_state_weight(; param=param, i=i)
+                isfinite(sw_opt) && sw_opt < param0.min_state_weight && (ok_sw = false)
+            end
+
             # Accept only genuine variational improvements: the energy must not
             # fall below TargetEnergy (the physical lower bound) — energies
-            # below it come from a near-singular overlap matrix S.
-            if loss_ < loss && param.CurrEnergy >= param0.TargetEnergy
+            # below it come from a near-singular overlap matrix S — and the
+            # function must stay within nlp_threshold (ok_nlp) and, with
+            # opt_lambda_min_floor set, the basis must keep lambda_min(S) at or
+            # above it (ok_lam), and with min_state_weight set, function i must keep
+            # its weight in the state (ok_sw). A failed evaluation (loss Inf) is rejected.
+            if !isfinite(loss_) && verbose1
+                println("optim_nlp - function $i: the energy evaluation at the minimizer failed; the step is rejected")
+                println(trace_f, "optim_nlp - function $i: the energy evaluation at the minimizer failed; the step is rejected")
+            end
+            if isfinite(loss_) && loss_ < loss && param.CurrEnergy >= param0.TargetEnergy && ok_nlp && ok_lam && ok_sw
                 improvement = loss - loss_
                 cycle_improvement += improvement
                 loss = loss_
@@ -2676,9 +2965,37 @@ function optim_nlp(Kstart, Kstop, ncycles; param::Param=param, verbose1=verbose1
                     @printf(trace_f, "%25d   %14.6f   %14.4e\n", i, real(param.CurrEnergy), improvement)
                 end
             else
-                # Restore state
+                # A lower energy refused by the cap alone is counted (and printed at verbose2).
+                if !ok_nlp && isfinite(loss_) && loss_ < loss && param.CurrEnergy >= param0.TargetEnergy
+                    n_cap_rejected += 1
+                    if verbose2
+                        msg = @sprintf("optim_nlp - function %d: a lower energy rejected by nlp_threshold (max|param| %.4f > %g)",
+                                       i, max_par, param0.nlp_threshold)
+                        println(msg); println(trace_f, msg)
+                    end
+                end
+                # A lower energy refused by opt_lambda_min_floor alone is counted (and printed at verbose2).
+                if ok_nlp && !ok_lam && isfinite(loss_) && loss_ < loss && param.CurrEnergy >= param0.TargetEnergy
+                    n_lam_rejected += 1
+                    if verbose2
+                        msg = @sprintf("optim_nlp - function %d: a lower energy rejected by opt_lambda_min_floor (normalized lambda_min(S) %.3e < %s)",
+                                       i, lam_opt, string(param0.opt_lambda_min_floor))
+                        println(msg); println(trace_f, msg)
+                    end
+                end
+                # A lower energy refused by min_state_weight alone is counted (and printed at verbose2).
+                if ok_nlp && ok_lam && !ok_sw && isfinite(loss_) && loss_ < loss && param.CurrEnergy >= param0.TargetEnergy
+                    n_sw_rejected += 1
+                    if verbose2
+                        msg = @sprintf("optim_nlp - function %d: a lower energy rejected by min_state_weight (weight of function %d in the state %.2e < %s: DEAD function, the state does not use it)",
+                                       i, i, sw_opt, string(param0.min_state_weight))
+                        println(msg); println(trace_f, msg)
+                    end
+                end
+                # Restore state (H and S included: the rows of the last accepted basis)
                 restore_state(; param=param, param1=param1)
             end
+            _OPT_FUNC[] = 0
         end
 
         #-------------------------------------------------------------------------------------------
@@ -2696,10 +3013,28 @@ function optim_nlp(Kstart, Kstop, ncycles; param::Param=param, verbose1=verbose1
                         cycle_improvement, ramp_tol, ramp[stage], lbl)
             end
         end
+
+        if verbose1 && n_cap_rejected > 0
+            msg = "optim_nlp (cycle $u) - $n_cap_rejected function(s): a lower energy rejected by nlp_threshold $(param0.nlp_threshold)"
+            println(msg); println(trace_f, msg)
+        end
+        if verbose1 && n_lam_rejected > 0
+            msg = "optim_nlp (cycle $u) - $n_lam_rejected function(s): a lower energy rejected by opt_lambda_min_floor $(param0.opt_lambda_min_floor)"
+            println(msg); println(trace_f, msg)
+        end
+        if verbose1 && n_sw_rejected > 0
+            msg = "optim_nlp (cycle $u) - $n_sw_rejected function(s): a lower energy rejected by min_state_weight $(param0.min_state_weight) (DEAD function)"
+            println(msg); println(trace_f, msg)
+        end
+        cap_warning("optim_nlp (cycle $u)", param.NonlinParam)
     end
 
     _TRUNCATE[] = false   # safety: never leave truncation on outside the BFGS search
+    _OPT_FUNC[] = 0
     param.nfru = nfru
+
+    # After row-only updates, the stored H and S must equal a full build of the final basis
+    row_update && full_rebuild_check("optim_nlp"; param=param)
 
     if verbose1
         @printf("optim_nlp - wall-clock time: %.2f s\n", time()-t_optim)
@@ -2745,10 +3080,27 @@ function do_opt_cycle(action_item; param::Param=param, verbose1=verbose1, verbos
     # If action item is of type opt_cycle
     #-------------------------------------
     if it.Type == opt_cycle
+        # Per-action BFGS budget of each function's search: the action's optim_iter and optim_time_limit override
+        # param0's for this action only (0 = use the global value). OPT_CYCLE does not use MaxEnergyEval.
+        optim_iter0, optim_time_limit0 = param0.optim_iter, param0.optim_time_limit
+        if it.optim_iter > 0;       param0.optim_iter = it.optim_iter;             end
+        if it.optim_time_limit > 0; param0.optim_time_limit = it.optim_time_limit; end
+        if verbose1
+            msg = "do_opt_cycle - $ncycles cycle(s) over functions $Kstart..$Kstop, BFGS budget per function: optim_iter $(param0.optim_iter), " *
+                  "optim_time_limit $(param0.optim_time_limit) s (OPT_CYCLE does not use MaxEnergyEval)"
+            println("
+", msg); println(trace_f, "
+", msg)
+        end
+
         #---------------
         # Run optim_nlp
         #---------------
-        optim_nlp(Kstart, Kstop, ncycles; param=param, verbose1=verbose1)
+        try
+            optim_nlp(Kstart, Kstop, ncycles; param=param, verbose1=verbose1)
+        finally
+            param0.optim_iter, param0.optim_time_limit = optim_iter0, optim_time_limit0
+        end
         history_update(param.CurrEnergy, ncycles, Kstart, neval, action_item.seed)
     end
 
@@ -2799,19 +3151,16 @@ end # function do_opt_cycle
 #-----------------------------------------------------------------------------------------------------------
 function do_check(action_item; param::Param=param, verbose1=verbose1, verbose2=verbose2)
 
+    # After row-only updates in this run, the check starts from a full build of H and S
+    _ROW_UPDATES_MADE[] && full_rebuild_check("CHECK"; param=param)
+
     @unpack H, S, GSEP_I, Evectors, Evalues, ApproxEnergy = param
 
     #---------------------------------------------
-    # Filter eigenvalues that satisfy:
-    # if GSEP_I, real(Evalues) + ApproxEnergy < 0
-    # else satisfy real(Evalues) < 0
+    # Filter eigenvalues that satisfy real(Evalues) < 0 (H is stored unshifted for both solvers)
     #---------------------------------------------
     # https://docs.julialang.org/en/v1/base/collections/#Base.filter
-    if GSEP_I
-        X = filter(x->x<-ApproxEnergy, real(Evalues))
-    else
-        X = filter(x->x<0, real(Evalues))
-    end
+    X = filter(x->x<0, real(Evalues))
 
     len = min(length(X), max_print_H)
 
@@ -2859,6 +3208,9 @@ function do_action(; param::Param=param)
         return false
     end
     
+    # State of the overlap-conditioning floors (enl_draw_lambda_min_floor, opt_lambda_min_floor)
+    report_lambda_floors()
+
     #-----------------------------------------------------
     # Compute H and S matrices and solve secular equation
     #-----------------------------------------------------
@@ -2902,6 +3254,8 @@ function do_action(; param::Param=param)
         return ok
     end
 
+    stall = ""                        # why the run stops short of its target (param0.stall_stop); "" = it does not
+    LAST_STALL[] = ""
     for i in 1:n_actions
         action_item = action_list[i]
         ok = true
@@ -2917,18 +3271,72 @@ function do_action(; param::Param=param)
         #------------------------------------------------
         elseif action_item.Type == basis_enl || action_item.Type == basis_enl_F90
             ok = do_basis_enl(action_item; param=param, verbose1=verbose1, verbose2=verbose2)
+            if !ok && action_item.Type == basis_enl && param0.stall_stop
+                r = _ENL_REFUSALS[]
+                why = !isempty(_ENL_STALL_NOTE[]) ? _ENL_STALL_NOTE[] :
+                      r.n_eval > 0 ? @sprintf("no draw of %d lowered the energy and passed the guards (%d energy-lowering draws refused by enl_draw_lambda_min_floor %s, %d by overlap_threshold%s)",
+                                              r.n_eval, r.n_lam, param0.enl_draw_lambda_min_floor, r.n_ovl,
+                                              param0.min_state_weight > 0.0 ? @sprintf(", %d by min_state_weight %s", r.n_sw, string(param0.min_state_weight)) : "") :
+                                     "no function was drawn"
+                stall = @sprintf("BASIS_ENL to K = %d stopped at K = %d: ", max(action_item.nfa, action_item.Kstart), param.cbs) * why
+            end
 
         #-------------------------------------------------
         # Optimize set of non-linear basis set parameters
         #-------------------------------------------------
         elseif action_item.Type == opt_cycle || action_item.Type == opt_cycle_F90
+            # An OPT_CYCLE that starts below opt_lambda_min_floor can only accept a step that lifts lambda_min(S) above
+            # it; when it accepts none, the floor has frozen the basis (stall_stop).
+            E_opt0 = real(param.CurrEnergy)
+            lam_opt0 = (param0.stall_stop && action_item.Type == opt_cycle && param0.opt_lambda_min_floor > 0.0 && !isempty(param.S)) ?
+                       gram_metrics(; param=param)[2] : Inf
             ok = do_opt_cycle(action_item; param=param, verbose1=verbose1, verbose2=verbose2)
+            if lam_opt0 < param0.opt_lambda_min_floor && real(param.CurrEnergy) == E_opt0
+                stall = @sprintf("OPT_CYCLE accepted no step: lambda_min(S) of the K = %d basis is %s, below opt_lambda_min_floor %s, and no step lifted it above the floor",
+                                 param.cbs, lam_opt0, param0.opt_lambda_min_floor)
+            end
 
         #-----------------------------------------------------------------
         # Check the accuracy of the computed eigenvalues and eigenvectors
         #-----------------------------------------------------------------
         elseif action_item.Type == check
             ok = do_check(action_item; param=param, verbose1=verbose1, verbose2=verbose2)
+
+        #----------------------------------------------------------------------------------------------
+        # FULL_OPT1 is read from inout.txt or ecg_config.json but is not implemented in this version
+        #----------------------------------------------------------------------------------------------
+        elseif action_item.Type == full_opt1
+            msg = "WARNING: FULL_OPT1 is not implemented in ECG_Julia 1.1.0; this action is skipped"
+            println("\n", msg)
+            println(trace_f, "\ndo_action - ", msg)
+            continue
+        end
+
+        #-------------------------------------------------------------------------------------------------------------
+        # Persist the basis and its H, S after every action, from what param holds (no recomputation). OPT_CYCLE used
+        # to leave NonlinParam.txt, H.txt and S.txt at the state of the last enlargement.
+        #-------------------------------------------------------------------------------------------------------------
+        write_NonlinParam(size(param.NonlinParam, 1), param.npt, param.ZIndex, param.NonlinParam;
+                          NonlinParam_file=NonlinParam_file, ZIndex_used=param.ZIndex_used, verbose1=false)
+        write_matrix(param.H; matrix_name="H", verbose1=false)
+        write_matrix(param.S; matrix_name="S", verbose1=false)
+        flush(trace_f)
+
+        # Stall stop: the remaining actions are skipped; the end-of-run files below are written for the basis reached.
+        if !isempty(stall)
+            LAST_STALL[] = stall
+            for io in (stdout, trace_f)
+                println(io)
+                println(io, "="^100)
+                println(io, "STALL - the run stops: action $i of $n_actions ended short of its target.")
+                println(io, "  reason   : ", stall)
+                println(io, "  basis    : K = $(param.cbs), E = ", @sprintf("%.12f", real(param.CurrEnergy)), " Ha, the last accepted basis; NonlinParam.txt and inout_1.txt are written for it")
+                i < n_actions && println(io, "  skipped  : actions $(i+1) to $n_actions")
+                println(io, "  exit code: $(STALL_EXIT_CODE) (stall_stop = false lets the remaining actions run on the basis reached)")
+                println(io, "="^100)
+                flush(io)
+            end
+            break
         end
     end
     
@@ -2947,14 +3355,15 @@ function do_action(; param::Param=param)
     history_plot()
 
     #------------------------------------------------------------------------
-    # Update ecg_config.json with the executed actions, ready for a follow-on
-    # run. ECG_Config.write_config_actions! is a no-op when no config was read.
+    # Write the follow-on configuration ecg_config_1.json (executed actions,
+    # final basis size); the input ecg_config.json is left unchanged.
+    # ECG_Config.write_config_actions! is a no-op when no config was read.
     #------------------------------------------------------------------------
     let parent = parentmodule(@__MODULE__)
         if isdefined(parent, :ECG_Config) && isdefined(parent.ECG_Config, :write_config_actions!) &&
            parent.ECG_Config.write_config_actions!(action_list)
-            println("\ndo_action - updated ecg_config.json with $(length(action_list)) action(s)")
-            println(trace_f, "\ndo_action - updated ecg_config.json with $(length(action_list)) action(s)")
+            println("\ndo_action - wrote ecg_config_1.json (follow-on configuration) with $(length(action_list)) action(s)")
+            println(trace_f, "\ndo_action - wrote ecg_config_1.json (follow-on configuration) with $(length(action_list)) action(s)")
         end
     end
 
@@ -2968,6 +3377,13 @@ function do_action(; param::Param=param)
     #-----------------------------------
     @printf("\ndo_action - total wall-clock time: %.2f s\n", time()-t_do_action)
     @printf(trace_f, "\ndo_action - total wall-clock time: %.2f s\n", time()-t_do_action)
+
+    # The exit code is the supervisor's signal that the run ended short of its target. An interactive caller
+    # (a notebook kernel) is not ended: it reads ECG.LAST_STALL.
+    if !isempty(stall)
+        flush(stdout); flush(trace_f)
+        isinteractive() || exit(STALL_EXIT_CODE)
+    end
 
     return
 end

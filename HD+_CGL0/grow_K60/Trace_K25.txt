@@ -1,0 +1,665 @@
+
+compute H_S method: basis terms,  Matrix Elements method: CGL0
+
+Use GSEPIIS: false
+Run Fortran program: false
+seed: 0
+Julia Machine epsilon, _EPS: 2.220446049250313e-16
+Print eigenvectors: true
+
+Maximum allowed overlap between functions: 0.98
+Maximum allowed value of non-linear basis set parameters: 65.0
+No minimum threshold defined for distance between diagonal elements of the Hamiltonian matrix H
+Setting minimum allowed distance between functions to: 2.22E-13
+
+Target energy: -0.597897968559
+YOperatorStringLength: 100
+Gradient booleans: grad_k: false grad_l: false
+Boolean param0.nlp0: true
+Symmetry-term truncation, coeff_threshold: 0.0 (off - full operator throughout)
+
+Reading parameters from ECG_Param.param0
+Number of particles, npart: 3
+Current basis size, cbs: 20
+Number of terms in the simplified Y^{+}Y operator, NumYHYTerms: 1
+Approximate energy, ApproxEnergy: -0.597897968559
+Target energy, TargetEnergy: -0.597897968559
+Number of non-linear parameters per basis function, npt: 6
+
+Reading file YHYCoeff.txt - Set number of terms in the simplified Y^{+}Y operator, NumYHYTerms = size(YHYCoeff)[1]: 1
+
+Read_inout - Reading parameters from file: inout.txt
+
+PARTICLES - Number of particles, npart: 3
+Number of pseudo particles, n: 2
+Number of independent parameters in a symmetric matrix of size (2x2): 3
+Number of non-linear parameters per basis function, npt: 6
+
+BASIS_SIZE -  Current basis size, cbs: 20
+
+MASSES
+3-element Vector{Float64}:
+ 3670.4829652
+ 1836.15267261
+    1.0 
+
+Writing Mass data into file: Mass.txt
+
+Writing PseudoCharge data into file: PseudoCharge.txt
+
+CHARGES
+PseudoCharge: 
+1: 1.0
+
+SYMMETRY - YOperatorString: (P11)
+
+CURRENT_ENERGY - CurrEnergy: -0.5932506434223149
+
+WHICH_EIGENVALUE - WhichEigenvalue: 1
+
+EIGVAL_TOLERANCE - EigvalTol: 1.0e-12
+
+INVITPARAMETER - InvitParameter: 1.00000001
+
+CurrEnergy * InvitParameter: -0.5932506493548213
+
+ApproxEnergy: -0.5932506493548213
+
+GENERATOR_PARAM - RG: [0.11, 1.0, 3.0]
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+do_action - Added action check of the accuracy of the eigenvalues and eigenvectors
+
+Action list
+ BASIS_ENL I 16 1 1 500 0.98 2.00 1013 1 0.80
+ BASIS_ENL I 17 1 1 500 0.98 2.00 1013 1 0.80
+ BASIS_ENL I 18 1 1 500 0.98 2.00 1013 1 0.80
+ BASIS_ENL I 19 1 1 500 0.98 2.00 1013 1 0.80
+ BASIS_ENL I 20 1 1 500 0.98 2.00 1013 1 0.80
+ OPT_CYCLE I 1 20 1 1 6 400 0.98 2.00 1
+ CHECK
+
+History current
+ 20 -5.9325064342231493E-01 6 1 400
+
+History
+ 1 -1.1459975668606144E-01 1 1 1
+ 2 -2.6564020176253711E-01 1 5 1000
+ 3 -4.2429758436406212E-01 1 1 1
+ 4 -4.2429758437335807E-01 1 4 500
+ 5 -4.2429758437692561E-01 1 5 500
+ 6 -4.2429758438152682E-01 1 6 500
+ 7 -4.2979766427836075E-01 1 7 500
+ 8 -4.4760585190159319E-01 1 8 500
+ 9 -4.8158651719416451E-01 1 9 500
+ 10 -5.7811921611184369E-01 1 1 1
+ 11 -5.7899450111452533E-01 1 11 500
+ 12 -5.7970398517550548E-01 1 12 500
+ 13 -5.8053685519369203E-01 1 13 500
+ 14 -5.8137616830066574E-01 1 14 500
+ 15 -5.9075032397194638E-01 1 1 1
+ 16 -5.9087540164566588E-01 1 16 500
+ 17 -5.9099114781501827E-01 1 17 500
+ 18 -5.9111936733949755E-01 1 18 500
+ 19 -5.9121335318105861E-01 1 19 500
+ 20 -5.9325064342231493E-01 6 1 400
+
+data_init - using 7 action(s) from ecg_config.json (overriding the inout.txt script)
+
+Mass
+[3670.4829652, 1836.15267261, 1.0]
+
+MassMatrix - Reduced Mass matrix
+2×2 Matrix{Float64}:
+ 0.00040853   0.000136222
+ 0.000136222  0.500136
+PseudoCharge0: 1.0
+PseudoCharge: [1.0, -1.0]
+ 
+YMatr[:, :, 1]
+2×2 Matrix{Float64}:
+ 1.0  0.0
+ 0.0  1.0
+
+YHYMatr[:, :, 1]
+2×2 Matrix{Float64}:
+ 1.0  0.0
+ 0.0  1.0
+
+
+Symmetry operator: every term preserves masses and charges
+
+PP[:,1]
+[1, 2, 1, 2]
+Using matrix-element module ECG_Matelem_CGL0
+do_action - enl_draw_lambda_min_floor 0.0001   ON: BASIS_ENL refuses an energy-lowering candidate when lambda_min(S) of the enlarged basis is at or below it (S normalized)
+do_action - opt_lambda_min_floor      0.0001   ON: OPT_CYCLE refuses an energy-lowering step that leaves lambda_min(S) below it (S normalized)
+do_action - min_state_weight          1.0e-12  ON: BASIS_ENL and OPT_CYCLE refuse a function whose weight in the state is below it
+
+compute H_S method: basis terms  Matrix Elements method: CGL0
+Current basis size: 20
+Current energy: -0.5932506434223149 InvitParameter: 1.00000001 Approximate energy: -0.597897968559 Eigen value tolerance: 1.0e-12
+grad_k: false
+
+k   l                      HSum                                                    Ssum                               Elapsed(s)
+2   2    -0.42429758436401266 - 3.1244703234708748e-24im        1.0 - 0.0im             0.89
+3   2    -4.878333698258183e-7 + 5.16968002586065e-7im        2.614957302146692e-7 - 2.46504266100723e-7im             0.93
+4   4    4.720613395304823 + 6.735663892678094e-17im        1.0000000000000002 - 0.0im             0.93
+4   2    -4.1133018000000475e-7 + 1.1174049271723704e-6im        2.3232403443313535e-7 - 5.684478355215287e-7im             0.93
+5   4    -0.3083431573443792 + 0.15123061439766047im        0.193783131336105 - 0.08758307102792395im             0.93
+5   2    -5.170341403318767e-9 + 5.186580380047001e-7im        4.861675768785245e-7 - 8.308028153848084e-7im             0.93
+6   6    -0.07145507604001655 + 8.679188749092013e-18im        1.0000000000000002 - 0.0im             0.93
+6   4    -0.02119565877652424 - 0.16266023114230688im        0.04940391560032956 + 0.23462648201750286im             0.93
+6   2    1.7850478305064341e-7 - 5.218772133742662e-7im        8.644201902971671e-8 + 9.723456151968998e-7im             0.93
+7   6    0.08411072142349449 + 0.16656048922862415im        0.07011350938144607 - 0.2634785005298269im             0.93
+7   4    -0.32899090398501296 + 0.101126278506526im        0.1473428336885005 - 0.04698571317086873im             0.93
+7   2    1.8678358087935196e-7 + 5.760868427601837e-7im        5.162078682701777e-7 - 1.3001408275780926e-6im             0.93
+8   8    -0.11014772272256496 - 1.7054858846596577e-18im        1.0 - 0.0im             0.93
+8   6    0.09963661505047623 + 0.15637203737731345im        0.055515065081809686 - 0.31105176347229013im             0.93
+8   4    -0.4483547017783005 + 0.1587516670263784im        0.21852664112229897 - 0.08603589243277807im             0.93
+8   2    2.5078939831956867e-7 + 5.499471382524094e-7im        3.7951154388991545e-7 - 1.5810904484548178e-6im             0.93
+9   8    0.16708536889026318 - 0.14699916350635572im        0.4290331521643318 + 0.5139210230252634im             0.93
+9   6    -0.15403628243741949 + 0.22874997899562957im        0.47508909496431845 - 0.31614678916385364im             0.93
+9   4    -0.22348921759875406 - 0.2277273467659879im        0.10976571274542443 + 0.10189282748282497im             0.93
+9   2    -3.233661667423526e-7 - 4.471796869054513e-7im        1.7866307710143186e-6 + 9.906510826246266e-7im             0.93
+10   10    -0.008927280314048325 - 4.609174938968278e-19im        1.0 - 0.0im             0.93
+10   8    -0.2569493942108801 - 0.16497226602209322im        0.6005924378804633 + 0.29941403771493746im             0.93
+10   6    0.0960066376429034 + 0.08916148236197685im        0.2571584691035578 - 0.5340811293309076im             0.93
+10   4    -0.26595078347188483 - 0.09670740049045215im        0.5322970452512298 + 0.09218674246756844im             0.93
+10   2    -7.197104294728442e-7 + 6.66881622966443e-7im        1.576966081220657e-6 - 1.0945935966701294e-6im             0.93
+11   10    -0.18124201118574107 - 0.22425840472380115im        0.1765927490187602 + 0.10632580381913259im             0.93
+11   8    -0.08451873028518869 - 0.19995294484499893im        0.05094621836662607 + 0.09104558439937933im             0.93
+11   6    -0.3385883528937598 + 0.05787002754535471im        0.2165410084307078 - 0.03998431736007524im             0.93
+11   4    -0.09714031301658077 - 0.14458172143303075im        0.07997922981168397 + 0.01700851729049847im             0.93
+11   2    -3.317014380152635e-7 - 4.994845331213851e-7im        1.845325279935629e-7 + 2.1520364576636823e-7im             0.93
+12   12    0.12739451248427458 + 4.6062707334210395e-18im        1.0000000000000002 - 0.0im             0.93
+12   10    0.09539911869819151 + 0.060567906369709434im        0.6931123475269544 - 0.4740552635679042im             0.93
+12   8    -0.18194462985527782 + 0.14892344642118235im        0.6038666529193751 - 0.201518205802569im             0.93
+12   6    0.1630187854122976 + 0.0485786505603466im        0.14770194778975917 - 0.44383737052107197im             0.93
+12   4    -0.21472653002836317 + 0.09837267226525259im        0.3507292958798723 - 0.24859774220179764im             0.93
+12   2    5.011674447519392e-8 + 4.541784683472197e-7im        4.143818366686695e-7 - 8.376943679599047e-7im             0.93
+13   12    -0.037297099111028326 - 0.13974665005208997im        0.08673196457561978 + 0.25153272365638946im             0.93
+13   10    -0.08559777201151109 - 0.16634448257560652im        0.1897622276392406 + 0.31831245436286437im             0.93
+13   8    -0.03271411189251676 - 0.22314166180682218im        0.020581799259840536 + 0.10971827457117322im             0.93
+13   6    -0.3192668834211039 + 0.09537891706100826im        0.4787155813782229 - 0.2026595691653968im             0.93
+13   4    0.49273282144011504 + 2.183394801961344im        0.12054964292458581 + 0.4680540765299279im             0.93
+13   2    -9.57821743926242e-8 - 8.664913000320618e-7im        6.244955684051954e-8 + 4.507308900092186e-7im             0.93
+14   14    -0.05096452187532807 + 6.245004513516506e-17im        1.0 - 0.0im             0.93
+14   12    0.14741655587932262 - 0.16311950275481413im        0.2040077917590887 + 0.3225154600107473im             0.93
+14   10    0.0382204575335407 - 0.2146837442458891im        0.2787224306116784 + 0.31916825211831157im             0.93
+14   8    0.08472581459718274 - 0.17439557467318373im        0.09902591047301502 + 0.257466323205374im             0.93
+14   6    -0.25035001418040775 - 0.02265762580518093im        0.5702630625619424 + 0.013487653066049168im             0.93
+14   4    -0.068590458683743 - 0.1881047077802693im        0.09298342989747233 + 0.10570276149816507im             0.93
+14   2    6.633347668916305e-8 - 5.312531472050683e-7im        2.8537195812930856e-7 + 6.642781981701613e-7im             0.93
+15   14    -0.29104564365577684 - 0.0807276797830681im        0.6137977522443778 + 0.20874987622917163im             0.93
+15   12    0.13218159079148228 - 0.15128499227143288im        0.09709623883362442 + 0.29633870108653826im             0.93
+15   10    0.056500775791103644 - 0.21104338539773143im        0.13996066178552133 + 0.33430693954100205im             0.93
+15   8    0.23341181980000597 - 0.023701608530409632im        0.06985631288373348 + 0.3778213169992899im             0.93
+15   6    -0.27549157883363 - 0.11590456200912228im        0.6024482120377207 + 0.2075384886806882im             0.93
+15   4    -0.025349945098069815 - 0.18184355526520712im        0.017762861789283983 + 0.08335709410259486im             0.93
+15   2    3.9337358076749327e-7 - 2.3240792659449515e-7im        7.542680293197106e-8 + 9.234075550287555e-7im             0.93
+16   16    -0.0033088619907197803 - 3.1578163773117405e-19im        1.0 - 0.0im             0.93
+16   14    -0.2094770786453968 + 0.14926391227188113im        0.40603238758814564 - 0.1243582233695667im             0.93
+16   12    0.07569084819036041 - 0.17406886636899238im        0.14657563085481418 + 0.3120582275665164im             0.93
+16   10    -0.05521782132952496 - 0.2424586480031063im        0.2788611788102061 + 0.36502901319173175im             0.93
+16   8    0.19201076159017552 - 0.06710448639381045im        0.14465461605447053 + 0.4750735742377049im             0.93
+16   6    -0.24169821421794813 + 0.17757806529694464im        0.5699263521134579 - 0.2466742948460106im             0.93
+16   4    -0.077662184006426 - 0.23363258515150728im        0.04249422205185706 + 0.10635332459613603im             0.93
+16   2    2.064460199065466e-7 - 5.435270646199791e-7im        5.468604692378176e-7 + 1.7119823419674023e-6im             0.93
+17   16    -0.18403009487156916 + 0.1454661656262296im        0.09519960573284192 - 0.08145255237114196im             0.93
+17   14    -0.13692739255908493 + 0.07288641867209722im        0.22807888479308197 - 0.30724287372471404im             0.93
+17   12    -0.2946217781384739 - 0.10465142497636268im        0.3614307095791886 + 0.01494712237273942im             0.93
+17   10    -0.2788318901822217 + 0.034133601442338665im        0.30079672844703215 - 0.06774599565751319im             0.93
+17   8    -0.30124156974412664 - 0.016190736046901688im        0.16800117690265048 - 0.009456018503388314im             0.93
+17   6    -0.15311470803778932 + 0.17473934556153642im        0.19001233871596643 - 0.1653209943302429im             0.93
+17   4    -0.08742726160700359 + 0.0056155199009420426im        0.147408896663649 - 0.02594117621673254im             0.93
+17   2    -4.837447212745972e-7 + 1.9359445548288757e-7im        2.6513140921200363e-7 - 1.2744977667576212e-7im             0.93
+18   18    -0.013110690032621941 + 2.536178006375825e-18im        0.9999999999999994 - 0.0im             0.93
+18   16    -0.048974104307433625 + 0.005133937616684119im        0.6887018133386215 - 0.08360136932428923im             0.93
+18   14    -0.20124055569912846 + 0.2291071542187515im        0.5707292126349571 - 0.27676049153317783im             0.93
+18   12    0.042891357251388984 - 0.19509968884681964im        0.20521862437706706 + 0.27750797162206764im             0.93
+18   10    -0.10792581969472667 - 0.2177595743156125im        0.31947067834261234 + 0.26105472513875494im             0.93
+18   8    0.1719009046109356 - 0.12566287100405837im        0.24800184806978273 + 0.4149412532260771im             0.93
+18   6    -0.21323505317312177 + 0.16004337466844723im        0.44105564171541506 - 0.18136681529098153im             0.93
+18   4    -0.13283299318365474 - 0.17828760577066466im        0.0665727674071646 + 0.07590347678161125im             0.93
+18   2    -5.475140437903035e-8 - 5.774450119263428e-7im        9.61384492348207e-7 + 1.0469390141862744e-6im             0.93
+19   18    -0.10319561407342837 + 0.06466168620741689im        0.47478973759932097 - 0.4933240078104427im             0.93
+19   16    -0.08767569114065143 + 0.07408295344011945im        0.4857749326779064 - 0.6138579285887917im             0.93
+19   14    0.01654102097720539 + 0.2610229189845474im        0.27506153089994145 - 0.41326144382950514im             0.93
+19   12    -0.03729913756882447 - 0.1544206637314373im        0.3476059357254839 + 0.3396479718443635im             0.93
+19   10    -0.23371174820765145 - 0.08608470663404244im        0.6069854050053339 + 0.28528317334524245im             0.93
+19   8    0.04745452255547966 - 0.2531314768076138im        0.4657829703025831 + 0.3352704301509386im             0.93
+19   6    0.05399720534707558 + 0.28959366866111785im        0.36385847351034584 - 0.5431873236625913im             0.93
+19   4    -0.2873834518549371 - 0.2473645405360469im        0.12985692462350723 + 0.1567372988220746im             0.93
+19   2    -7.553556113034794e-7 - 5.776060162990979e-7im        2.4842907294440784e-6 + 7.732624241521692e-7im             0.93
+20   20    0.45107190103444295 - 1.657151952957225e-18im        1.0 - 0.0im             0.93
+20   18    0.2879286266851336 - 0.09827736580105637im        0.054691290423884514 - 0.3450253185945779im             0.93
+20   16    0.25405380942867506 - 0.10371611606372348im        0.03196751281629054 - 0.30895725036944865im             0.93
+20   14    0.20405907119211214 + 0.04561588682932538im        0.038313332707855974 - 0.23967626790276986im             0.93
+20   12    0.09904506831731746 + 0.15405875381334608im        0.3823906445366485 - 0.4265494292445153im             0.93
+20   10    0.15270993256556087 + 0.12590517618649472im        0.1386368229387242 - 0.34942660566573086im             0.93
+20   8    0.27416235156546304 - 0.021225622441923275im        0.19735178195681022 - 0.44568237748861683im             0.93
+20   6    0.19338329160195938 + 0.03643416688002277im        0.027594378889227958 - 0.239335208941596im             0.93
+20   4    -0.05289522225742753 + 0.19510023873730375im        0.03596455038760345 - 0.09722654742800943im             0.93
+20   2    3.881662473430271e-7 - 7.375625573440214e-8im        3.23733139768972e-8 - 5.433706596873974e-7im             0.93
+
+Elapsed(s): 0.93
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+solve_eigen - inverse iteration: E -0.5932506434223150, shift -0.5932506493548213, 3 pass(es), change 1.1e-13, relative residual 3.3e-16
+
+do_action - updating last item in history with current energy: -0.593250643422315
+
+Current energy: -0.593250643422315 InvitParameter: 1.00000001 Approximate Energy: -0.5932506493548213 Target energy: -0.597897968559
+Eigenvalue tolerance: 1.0e-12 Overlap threshold: 0.98 Condition: NaN Condition maximum threshold: 0.0
+Maximum magnitude of non-linear basis set parameters: 2.41E+00 Non-linear basis set parameter threshold: 65.0
+State weights: lightest function 2, weight 1.84E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[18,9] is maximum overlap 9.01e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(11, 13) 0.010764991221732067
+(4, 13) 0.02994212082715406
+(1, 14) 0.030842194412119234
+
+Sorted distances between functions
+(9, 19) 0.2553201144990865
+(7, 8) 0.2718973902577602
+(9, 16) 0.3256124989878327
+
+do_basis_enl - Enlarging basis from 20 to 21 seed: 1013
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 21 to 21 Max energy evaluation: 500 seed: 1013
+
+Current energy: -0.593250643422315 InvitParameter: 1.00000001 Approximate Energy: -0.5932506493548213 Target energy: -0.597897968559
+Eigenvalue tolerance: 1.0e-12 Overlap threshold: 0.98 Condition: NaN Condition maximum threshold: 0.0
+Maximum magnitude of non-linear basis set parameters: 2.41E+00 Non-linear basis set parameter threshold: 65.0
+
+Iteration    Best energy
+1         -0.5932506506523006
+2         -0.5932639659133241
+3         -0.5933011435358841
+171         -0.5933171475414442
+213         -0.5933208068149157
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -0.5933208068149157 InvitParameter: 1.00000001 Approximate Energy: -0.5932512126399617 Target energy: -0.597897968559
+Eigenvalue tolerance: 1.0e-12 Overlap threshold: 0.98 Condition: NaN Condition maximum threshold: 0.0
+Maximum magnitude of non-linear basis set parameters: 2.66E+00 Non-linear basis set parameter threshold: 65.0
+State weights: lightest function 2, weight 4.37E-15 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[18,9] is maximum overlap 9.01e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(11, 13) 0.010764991221732067
+(4, 13) 0.02994212082715406
+(1, 14) 0.030842194412119234
+
+Sorted distances between functions
+(9, 19) 0.2553201144990865
+(7, 8) 0.2718973902577602
+(9, 16) 0.3256124989878327
+
+Eigenvalues that satisfy real(Evalues) < 0
+1-element Vector{Float64}:
+ -0.5933208068149157 
+
+Energy of the ground state and first excited states
+1-element Vector{Float64}:
+ -0.5933208068149157 
+
+do_basis_enl - Enlarging basis from 21 to 22 seed: 1013
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 22 to 22 Max energy evaluation: 500 seed: 1013
+
+Current energy: -0.5933208068149157 InvitParameter: 1.00000001 Approximate Energy: -0.5932512126399617 Target energy: -0.597897968559
+Eigenvalue tolerance: 1.0e-12 Overlap threshold: 0.98 Condition: NaN Condition maximum threshold: 0.0
+Maximum magnitude of non-linear basis set parameters: 2.66E+00 Non-linear basis set parameter threshold: 65.0
+
+Iteration    Best energy
+1         -0.5933208145605072
+2         -0.5933339355236634
+3         -0.5933448895529095
+20         -0.5933692928989677
+152         -0.5933780887996314
+240         -0.5933951971029461
+284         -0.59339720994286
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -0.59339720994286 InvitParameter: 1.00000001 Approximate Energy: -0.593321767094942 Target energy: -0.597897968559
+Eigenvalue tolerance: 1.0e-12 Overlap threshold: 0.98 Condition: NaN Condition maximum threshold: 0.0
+Maximum magnitude of non-linear basis set parameters: 2.66E+00 Non-linear basis set parameter threshold: 65.0
+State weights: lightest function 2, weight 1.31E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[18,9] is maximum overlap 9.01e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(11, 13) 0.010764991221732067
+(4, 13) 0.02994212082715406
+(1, 14) 0.030842194412119234
+
+Sorted distances between functions
+(9, 19) 0.2553201144990865
+(7, 8) 0.2718973902577602
+(9, 16) 0.3256124989878327
+
+Eigenvalues that satisfy real(Evalues) < 0
+1-element Vector{Float64}:
+ -0.59339720994286 
+
+Energy of the ground state and first excited states
+1-element Vector{Float64}:
+ -0.59339720994286 
+
+do_basis_enl - Enlarging basis from 22 to 23 seed: 1013
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 23 to 23 Max energy evaluation: 500 seed: 1013
+
+Current energy: -0.59339720994286 InvitParameter: 1.00000001 Approximate Energy: -0.593321767094942 Target energy: -0.597897968559
+Eigenvalue tolerance: 1.0e-12 Overlap threshold: 0.98 Condition: NaN Condition maximum threshold: 0.0
+Maximum magnitude of non-linear basis set parameters: 2.66E+00 Non-linear basis set parameter threshold: 65.0
+
+Iteration    Best energy
+1         -0.5933972172394761
+2         -0.5934080801641303
+3         -0.593420982462129
+21         -0.5934469559631602
+90         -0.5934530355824292
+127         -0.5934750968787762
+219         -0.5934837990460675
+242         -0.5934858240422815
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -0.5934858240422815 InvitParameter: 1.00000001 Approximate Energy: -0.5933991234175782 Target energy: -0.597897968559
+Eigenvalue tolerance: 1.0e-12 Overlap threshold: 0.98 Condition: NaN Condition maximum threshold: 0.0
+Maximum magnitude of non-linear basis set parameters: 2.66E+00 Non-linear basis set parameter threshold: 65.0
+State weights: lightest function 2, weight 4.90E-16 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[18,9] is maximum overlap 9.01e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(11, 13) 0.010764991221732067
+(4, 13) 0.02994212082715406
+(1, 14) 0.030842194412119234
+
+Sorted distances between functions
+(9, 19) 0.2553201144990865
+(7, 8) 0.2718973902577602
+(9, 16) 0.3256124989878327
+
+Eigenvalues that satisfy real(Evalues) < 0
+1-element Vector{Float64}:
+ -0.5934858240422815 
+
+Energy of the ground state and first excited states
+1-element Vector{Float64}:
+ -0.5934858240422815 
+
+do_basis_enl - Enlarging basis from 23 to 24 seed: 1013
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 24 to 24 Max energy evaluation: 500 seed: 1013
+
+Current energy: -0.5934858240422815 InvitParameter: 1.00000001 Approximate Energy: -0.5933991234175782 Target energy: -0.597897968559
+Eigenvalue tolerance: 1.0e-12 Overlap threshold: 0.98 Condition: NaN Condition maximum threshold: 0.0
+Maximum magnitude of non-linear basis set parameters: 2.66E+00 Non-linear basis set parameter threshold: 65.0
+
+Iteration    Best energy
+1         -0.5934858321754659
+2         -0.5934947690371423
+3         -0.593495822948057
+11         -0.5935124654726871
+96         -0.5935181768935774
+108         -0.593533482695436
+166         -0.5935413778582137
+339         -0.5935612103331838
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -0.5935612103331838 InvitParameter: 1.00000001 Approximate Energy: -0.593501372910965 Target energy: -0.597897968559
+Eigenvalue tolerance: 1.0e-12 Overlap threshold: 0.98 Condition: NaN Condition maximum threshold: 0.0
+Maximum magnitude of non-linear basis set parameters: 2.88E+00 Non-linear basis set parameter threshold: 65.0
+State weights: lightest function 2, weight 4.62E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[18,9] is maximum overlap 9.01e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(11, 13) 0.010764991221732067
+(4, 13) 0.02994212082715406
+(1, 14) 0.030842194412119234
+
+Sorted distances between functions
+(9, 19) 0.2553201144990865
+(7, 8) 0.2718973902577602
+(9, 16) 0.3256124989878327
+
+Eigenvalues that satisfy real(Evalues) < 0
+1-element Vector{Float64}:
+ -0.5935612103331838 
+
+Energy of the ground state and first excited states
+1-element Vector{Float64}:
+ -0.5935612103331838 
+
+do_basis_enl - Enlarging basis from 24 to 25 seed: 1013
+
+Trial: 1 out of 1
+
+Randomly selecting basis functions from 25 to 25 Max energy evaluation: 500 seed: 1013
+
+Current energy: -0.5935612103331838 InvitParameter: 1.00000001 Approximate Energy: -0.593501372910965 Target energy: -0.597897968559
+Eigenvalue tolerance: 1.0e-12 Overlap threshold: 0.98 Condition: NaN Condition maximum threshold: 0.0
+Maximum magnitude of non-linear basis set parameters: 2.88E+00 Non-linear basis set parameter threshold: 65.0
+
+Iteration    Best energy
+1         -0.5935612195973059
+2         -0.5935690607792459
+3         -0.5935802193721702
+11         -0.5935901332540886
+59         -0.5935952189072117
+297         -0.593596686024144
+389         -0.5936004000784981
+
+Matrix H written into file H.txt
+
+Matrix S written into file S.txt
+
+Matrix Evectors written into file Evectors.txt
+
+Writing non-linear basis set parameters into file: NonlinParam.txt
+
+Current energy: -0.5936004000784981 InvitParameter: 1.00000001 Approximate Energy: -0.5935646497591031 Target energy: -0.597897968559
+Eigenvalue tolerance: 1.0e-12 Overlap threshold: 0.98 Condition: NaN Condition maximum threshold: 0.0
+Maximum magnitude of non-linear basis set parameters: 2.88E+00 Non-linear basis set parameter threshold: 65.0
+State weights: lightest function 2, weight 5.69E-14 (min_state_weight 1E-12: DEAD FUNCTION, prune it)
+
+S[18,9] is maximum overlap 9.01e-01
+
+Sorted distances between diagonal elements of Hamiltonian matrix H
+(11, 13) 0.010764991221732067
+(4, 13) 0.02994212082715406
+(1, 14) 0.030842194412119234
+
+Sorted distances between functions
+(9, 19) 0.2553201144990865
+(7, 8) 0.2718973902577602
+(9, 16) 0.3256124989878327
+
+Eigenvalues that satisfy real(Evalues) < 0
+1-element Vector{Float64}:
+ -0.5936004000784981 
+
+Energy of the ground state and first excited states
+1-element Vector{Float64}:
+ -0.5936004000784981 
+
+do_opt_cycle - 6 cycle(s) over functions 1..25, BFGS budget per function: optim_iter 100, optim_time_limit 1.0e9 s (OPT_CYCLE does not use MaxEnergyEval)
+
+optim_nlp - Optimizing non linear basis set
+
+optim_nlp - Optimization cycle: 1 out of 6
+Optimized function number   Current Energy      Improvement
+                        1        -0.593615       1.4895e-05
+                        3        -0.593619       3.9060e-06
+                        4        -0.593699       7.9983e-05
+                        5        -0.593713       1.4002e-05
+                        6        -0.593736       2.3162e-05
+                        7        -0.593745       8.1607e-06
+                        8        -0.593768       2.3517e-05
+                        9        -0.593775       7.3304e-06
+                       10        -0.593799       2.3844e-05
+                       11        -0.593800       7.5849e-07
+                       20        -0.593901       1.6497e-05
+optim_nlp (cycle 1) - 1 function(s): a lower energy rejected by min_state_weight 1.0e-12 (DEAD function)
+
+optim_nlp - Optimization cycle: 2 out of 6
+Optimized function number   Current Energy      Improvement
+                        1        -0.594367       1.3831e-05
+                        3        -0.594378       1.1606e-05
+                        4        -0.594406       2.7320e-05
+                        5        -0.594419       1.3318e-05
+                        6        -0.594440       2.0971e-05
+                        7        -0.594450       1.0023e-05
+                        8        -0.594458       8.3041e-06
+                        9        -0.594464       5.7134e-06
+                       10        -0.594477       1.3448e-05
+                       11        -0.594482       4.5976e-06
+                       20        -0.594582       1.4842e-05
+optim_nlp (cycle 2) - 1 function(s): a lower energy rejected by min_state_weight 1.0e-12 (DEAD function)
+
+optim_nlp - Optimization cycle: 3 out of 6
+Optimized function number   Current Energy      Improvement
+                        1        -0.594649       6.8022e-06
+                        3        -0.594655       5.8085e-06
+                        4        -0.594662       7.4812e-06
+                        5        -0.594675       1.3095e-05
+                        6        -0.594683       7.6547e-06
+                        7        -0.594689       5.8279e-06
+                        8        -0.594696       6.7499e-06
+                        9        -0.594702       6.0026e-06
+                       10        -0.594709       6.9781e-06
+                       11        -0.594711       2.3983e-06
+                       20        -0.594780       9.8567e-06
+optim_nlp (cycle 3) - 1 function(s): a lower energy rejected by min_state_weight 1.0e-12 (DEAD function)
+
+optim_nlp - Optimization cycle: 4 out of 6
+Optimized function number   Current Energy      Improvement
+                        1        -0.594815       4.9921e-06
+                        3        -0.594819       4.3660e-06
+                        4        -0.594827       8.1638e-06
+                        5        -0.594840       1.2433e-05
+                        6        -0.594845       5.1806e-06
+                        7        -0.594848       3.3343e-06
+                        8        -0.594853       4.2623e-06
+                        9        -0.594858       5.4926e-06
+                       10        -0.594861       3.2145e-06
+                       11        -0.594862       1.1491e-06
+                       20        -0.594907       7.7593e-06
+
+optim_nlp - Optimization cycle: 5 out of 6
+Optimized function number   Current Energy      Improvement
+                        1        -0.594932       4.0428e-06
+                        3        -0.594935       3.2395e-06
+                        4        -0.594942       6.7025e-06
+                        5        -0.594953       1.0794e-05
+                        6        -0.594956       3.5924e-06
+                        7        -0.594958       2.3118e-06
+                        8        -0.594961       2.6178e-06
+                        9        -0.594965       3.9991e-06
+                       10        -0.594967       1.5456e-06
+                       11        -0.594967       6.2934e-07
+                       20        -0.594996       6.7036e-06
+
+optim_nlp - Optimization cycle: 6 out of 6
+Optimized function number   Current Energy      Improvement
+                        1        -0.595009       3.3519e-06
+                        3        -0.595012       2.5282e-06
+                        4        -0.595016       3.9770e-06
+                        5        -0.595025       9.0818e-06
+                        6        -0.595027       2.3090e-06
+                        7        -0.595029       1.7735e-06
+                        8        -0.595031       2.1152e-06
+                        9        -0.595034       2.5946e-06
+                       10        -0.595035       1.0228e-06
+                       11        -0.595035       4.0070e-07
+                       20        -0.595056       6.1055e-06
+full_rebuild_check (optim_nlp): max_abs_diff 0.000e+00 (H 0.000e+00, S 0.000e+00) between the stored H, S and a full build
+optim_nlp - wall-clock time: 11.72 s
+full_rebuild_check (CHECK): max_abs_diff 0.000e+00 (H 0.000e+00, S 0.000e+00) between the stored H, S and a full build
+
+Evaluating the accuracy of the computed eigenvalues and eigenvectors
+
+k   evalue e   maximum(.abs((H - e*S)*v))
+1   -0.59506    2.0237e-16
+
+History list
+ 1 -1.1459975668606144E-01 1 1 1
+ 2 -2.6564020176253711E-01 1 5 1000
+ 3 -4.2429758436406212E-01 1 1 1
+ 4 -4.2429758437335807E-01 1 4 500
+ 5 -4.2429758437692561E-01 1 5 500
+ 6 -4.2429758438152682E-01 1 6 500
+ 7 -4.2979766427836075E-01 1 7 500
+ 8 -4.4760585190159319E-01 1 8 500
+ 9 -4.8158651719416451E-01 1 9 500
+ 10 -5.7811921611184369E-01 1 1 1
+ 11 -5.7899450111452533E-01 1 11 500
+ 12 -5.7970398517550548E-01 1 12 500
+ 13 -5.8053685519369203E-01 1 13 500
+ 14 -5.8137616830066574E-01 1 14 500
+ 15 -5.9075032397194638E-01 1 1 1
+ 16 -5.9087540164566588E-01 1 16 500
+ 17 -5.9099114781501827E-01 1 17 500
+ 18 -5.9111936733949755E-01 1 18 500
+ 19 -5.9121335318105861E-01 1 19 500
+ 20 -5.9325064342231504E-01 1 1 1
+ 21 -5.9332080681491572E-01 1 21 500
+ 22 -5.9339720994286005E-01 1 22 500
+ 23 -5.9348582404228145E-01 1 23 500
+ 24 -5.9356121033318376E-01 1 24 500
+ 25 -5.9506074848730239E-01 6 1 400
+
+History plot
+
+do_action - wrote ecg_config_1.json (follow-on configuration) with 7 action(s)
+
+Writing inout file inout_1.txt
+
+do_action - total wall-clock time: 31.31 s

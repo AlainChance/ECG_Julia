@@ -296,7 +296,8 @@ function MatrixElements(k0,l0,j0,grad_k,grad_l; param::Param=param,verbose1=verb
 # Evaluating overlap 
 #--------------------
     temp1 = det_tAkl*sqrt(det_tAkl)
-    Skl = Piraised3n2 * tau3/(2.0*temp1)
+    cS = Piraised3n2/(2.0*temp1)       # Skl = cS*tau3; no division by tau3 below, which can be exactly 0
+    Skl = cS*tau3
 
     if verbose
         println(trace_f, " det_tAkl: ", det_tAkl, " Skl: ", Skl)
@@ -393,7 +394,7 @@ function MatrixElements(k0,l0,j0,grad_k,grad_l; param::Param=param,verbose1=verb
 # B. Kinetic energy integral, equation (37)
 # C. Kinetic energy derivatives, equation (94)
 #--------------------------------------------------------
-    Tkl = Skl*(SIX*tau1 + 4.0*tau2/tau3)
+    Tkl = cS*(SIX*tau1*tau3 + 4.0*tau2)   # = Skl*(6 tau1 + 4 tau2/tau3), without dividing by tau3
 
     if verbose
         println(trace_f, "\nTkl: ", Tkl)
@@ -405,7 +406,7 @@ function MatrixElements(k0,l0,j0,grad_k,grad_l; param::Param=param,verbose1=verb
 # of eta1, sqrt_eta1, eta2, and Rkl are filled.
 #----------------------------------------------------------------
     Vkl = 0.0
-    temp1 = Skl*(TWO/SQRTPI)
+    temp1 = cS*(TWO/SQRTPI)
 
     for i in 1:n
         temp2 = inv_tAkl[i,i]
@@ -426,7 +427,7 @@ function MatrixElements(k0,l0,j0,grad_k,grad_l; param::Param=param,verbose1=verb
         end
         
         eta2[i,i] = temp4
-        Rkl[i,i] = temp1*(ONE-temp4/(3.0*temp2*tau3))/temp3
+        Rkl[i,i] = temp1*(tau3 - temp4/(3.0*temp2))/temp3   # = Skl(2/sqrt(pi))(1 - temp4/(3 temp2 tau3))/temp3
         Vkl += PseudoCharge[i]*PseudoCharge0*Rkl[i,i]
     end
 
@@ -466,7 +467,7 @@ function MatrixElements(k0,l0,j0,grad_k,grad_l; param::Param=param,verbose1=verb
             end
 
             eta2[j,i] = temp4
-            Rkl[j,i] = temp1*(1.0 - temp4/(3.0*temp2*tau3))/temp3
+            Rkl[j,i] = temp1*(tau3 - temp4/(3.0*temp2))/temp3
             
             Vkl += PseudoCharge[i]*PseudoCharge[j]*Rkl[j,i]
 

@@ -1,6 +1,6 @@
 name = "ECG_Julia"
 uuid = "a8b0bfe0-d4f6-43ed-964b-b5dfdbbd133b"
-version = "0.1.0"
+version = "1.1.0"
 authors = ["Alain Chancé"]
 
 [deps]
