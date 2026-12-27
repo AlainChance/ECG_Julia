@@ -155,7 +155,7 @@ The table lists the benchmark systems, the number of particles $N_\mathrm{p}$ (p
 | ⁷Li (²S) | 4 | `(1-P24)(1+P23)` | 120 | `RGL0` | `Li_RGL0.ipynb` |
 | ⁷Li (²S) | 4 | `(1-P24)(1+P23)` | 100 | `CGL0` | `Li_CGL0.ipynb` |
 | ¹⁴N (⁴S) | 8 | Young $\hat{Y}^{\dagger}\hat{Y}$ ($7!$ terms) | 16 | `N_Pvec` | `N_Pvec.ipynb` |
-| ¹⁴N (⁴S) | 8 | Young $\hat{Y}^{\dagger}\hat{Y}$ ($7!$ terms) | 8, 16, 32 | `N_Pvec` | `N_Pvec_check.ipynb` |
+| ¹⁴N (⁴S) | 8 | Young $\hat{Y}^{\dagger}\hat{Y}$ ($7!$ terms) | 8, 16, 32, 40, 48, 56 | `N_Pvec` | `N_Pvec_check.ipynb` |
 | ¹⁴N (⁴S) | 8 | Young $\hat{Y}^{\dagger}\hat{Y}$ ($7!$ terms) | 9 | `N_matr` | `N_matr.ipynb` |
 | ¹⁴N (⁴S) | 8 | Young $\hat{Y}^{\dagger}\hat{Y}$ ($7!$ terms) | 3 | `N_C_Pvec` | `N_C_Pvec.ipynb` |
 | Ps₂ (L=1) | 4 | `(1-P13P24)(1+P12)(1+P34)` | 105 | `RGL1` | `Ps2_RGL1.ipynb` |
@@ -176,7 +176,7 @@ If you use `ECG_Julia`, please cite:
 
 and the software:
 
-> A. Chancé, *ECG_Julia: An open, modular Julia implementation of the explicitly correlated Gaussian (ECG) method*, version 1.1.0, MOLKET SAS, 2026. [doi:10.5281/zenodo.20761167](https://doi.org/10.5281/zenodo.20761167).
+> A. Chancé, *ECG_Julia: An open, modular Julia implementation of the explicitly correlated Gaussian (ECG) method*, version 1.1.1, MOLKET SAS, 2026. [doi:10.5281/zenodo.20761167](https://doi.org/10.5281/zenodo.20761167).
 
 Both DOIs resolve to the latest version of their record.
 
@@ -195,7 +195,7 @@ Both DOIs resolve to the latest version of their record.
   author  = {Chanc\'e, Alain},
   title   = {{ECG\_Julia}: An open, modular {Julia} implementation of the
              explicitly correlated {Gaussian} ({ECG}) method},
-  version = {1.1.0},
+  version = {1.1.1},
   year    = {2026},
   note    = {MOLKET SAS},
   doi     = {10.5281/zenodo.20761167},

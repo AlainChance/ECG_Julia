@@ -4,7 +4,7 @@
 % Atomic and molecular calculations with explicitly correlated Gaussians:
 % an efficient open implementation in Julia.
 %
-% Paper accompanying ECG_Julia version 1.1.0.
+% Paper accompanying ECG_Julia version 1.1.1.
 % Author: Alain Chancé (MOLKET SAS).
 % ---------------------------------------------------------------------------
 
@@ -39,7 +39,7 @@ Gaussians: An Efficient Open Implementation in Julia}
 \author{Alain Chanc\'e\thanks{MOLKET SAS, \texttt{alain.chance@gmail.com}.},
 \orcidlink{0009-0004-3619-2267}}
 
-\date{December 7, 2026}
+\date{December 27, 2026}
 
 \begin{document}
 \maketitle
@@ -71,7 +71,7 @@ $\mathrm{He}$, $^7\mathrm{Li}$, $^{14}\mathrm{N}$, and the positronium molecule
 $\mathrm{Ps_2}$, and the proton-symmetric state of $\mathrm{H_3^+}$, and compare
 them with published energies; these calculations serve as validation of the code
 rather than as new or best-available reference data. This paper describes
-version~1.1.0; Section~\ref{sec:new} lists what it adds.
+version~1.1.1; Section~\ref{sec:new} lists what versions~1.1.0 and~1.1.1 add.
 \end{abstract}
 
 \tableofcontents
@@ -99,7 +99,7 @@ interface, so that results can be cross-checked. The deliverable is therefore
 the open implementation itself---a reusable, extensible code base for ECG
 calculations---of which the benchmark energies reported below are a
 verification rather than the end product. Section~\ref{sec:new} lists what
-version~1.1.0 adds; Section~\ref{sec:overview} summarizes the ECG formalism and the four supported models; Section~\ref{sec:impl}
+versions~1.1.0 and~1.1.1 add; Section~\ref{sec:overview} summarizes the ECG formalism and the four supported models; Section~\ref{sec:impl}
 describes the Julia implementation; Section~\ref{sec:results} verifies the
 implementation against published energies; Section~\ref{sec:conclusion} concludes. Appendices~A--C give
 the Hamiltonian and permutational symmetry, the solution of the secular
@@ -107,7 +107,7 @@ equation (including the analytic/automatic-differentiation gradient), and the
 $\vecop$/$\vech$ matrix operators.
 
 % =====================================================================
-\section{What is new in version 1.1.0}
+\section{What is new in versions 1.1.0 and 1.1.1}
 \label{sec:new}
 
 Version~1.1.0 adds safeguards and checks around the matrix-element models. Two
@@ -122,7 +122,8 @@ and $\mathrm{D_3^+}$ examples read the bases deposited in
 Ref.~\cite{ECGV2Deposits} as published, the $\mathrm{HD^+}$ and
 $\mathrm{H_3^+}$ examples grow their bases in stages, and
 Table~\ref{tab:results} gives the energy of every example with its difference
-from the published value it is compared with. The table below points to the
+from the published value it is compared with. Version~1.1.1 changes no code: its nitrogen check
+\texttt{N\_Pvec\_check} reads six deposited bases, up to 56 functions, instead of three. The table below points to the
 section that describes each addition; the companion notebooks give the runs in
 detail.
 
@@ -152,7 +153,8 @@ $\mathrm{D_3^+}$ and nitrogen examples on the deposited
 bases~\cite{ECGV2Deposits}; $\mathrm{HD^+}$ and $\mathrm{H_3^+}$ bases grown
 in stages; lithium bases of 120 (\texttt{RGL0}) and 100 (\texttt{CGL0})
 functions & Sec.~\ref{sec:results} \\
-Nitrogen energy against the number of functions, from 3 to 32 & Fig.~\ref{fig:Nfew} \\
+Nitrogen energy against the number of functions, from 3 to 56 & Fig.~\ref{fig:Nfew} \\
+Nitrogen bases of 40, 48 and 56 functions, and a lower basis of 32 (version~1.1.1) & Table~\ref{tab:results} \\
 Installation check: the Julia version, the tree's own environment, and a \texttt{CHECK} of four
 example bases against the energies the tree records (\texttt{tools/env\_check.sh}) & README \\
 \bottomrule
@@ -525,12 +527,14 @@ and reproduces their energies to within $2\times10^{-14}$~a.u.; with 178
 functions, $-1.317\,997$~a.u.\ lies $10.3$~mHa above the 400-function energy
 of Ref.~\cite{Lang2024}.
 The nitrogen examples also start from the bases of Ref.~\cite{ECGV2Deposits}:
-\texttt{N\_Pvec\_check} reproduces the energies of its bases of 8, 16 and 32
-functions to within $1.4\times10^{-12}$~a.u., $98.093$, $21.568$ and
-$1.493$~mHa below the energies of Ref.~\cite{Sharkey2014} with as many
-functions, and \texttt{N\_Pvec} grows the 8-function basis one function at a
+\texttt{N\_Pvec\_check} reproduces the energies of its bases of 8, 16, 32, 40, 48
+and 56 functions to within $1.5\times10^{-12}$~a.u. The first three lie $98.093$, $21.568$ and
+$6.346$~mHa below the energies of Ref.~\cite{Sharkey2014} with as many
+functions; no energy is published for more than 32 functions, and the basis of 56,
+$-54.511\,165$~a.u., lies $65.556$~mHa below the published energy with 32 and
+$77.50$~mHa above the Monte Carlo value of Ref.~\cite{Seth2011}. The example \texttt{N\_Pvec} grows the 8-function basis one function at a
 time to 16. Figure~\ref{fig:Nfew} places these energies among those of the
-nitrogen chain of ECG~V2~\cite{ECGV2Guide}, from 3 to 32 functions.
+nitrogen chain of ECG~V2~\cite{ECGV2Guide}, from 3 to 56 functions.
 
 \begin{figure}[ht]
 \centering
@@ -539,13 +543,13 @@ nitrogen chain of ECG~V2~\cite{ECGV2Guide}, from 3 to 32 functions.
 mass) above the Monte Carlo value $-54.588\,67(8)$~a.u.\ of
 Ref.~\cite{Seth2011}, logarithmic scale, against the number of functions $K$:
 the best certified basis of the nitrogen chain of ECG~V2~\cite{ECGV2Guide} at
-each $K$ from 3 to 32, certified meaning that an independent open reference
+$K=3$ to 32, 40, 48 and 56, certified meaning that a separate open reference
 code confirms its energy (at $K=4$ a control run; at $K=6$ and 12
 re-optimized subsets of the $K=14$ basis; at $K=13$ the certified basis of
 Ref.~\cite{ECGV2Deposits}), the best subset of each size of the $K=14$ basis,
 the best subsets of sizes 6, 8 and 12 re-optimized at fixed size, and the
 energies of Ref.~\cite{Sharkey2014}. Dashed: the envelope fitted for $K\ge6$,
-descriptive, not a forecast. The bases of 8, 16 and 32 functions are those of
+descriptive, not a forecast. The bases of 8, 16, 32, 40, 48 and 56 functions are those of
 Ref.~\cite{ECGV2Deposits} whose energies \texttt{N\_Pvec\_check} reproduces.}
 \label{fig:Nfew}
 \end{figure}
@@ -572,7 +576,10 @@ $^7\mathrm{Li}\,({}^2S)$ & 4 & \verb|(1-P24)(1+P23)| & $100$ & \texttt{CGL0} & $
 $^{14}\mathrm{N}\,({}^4S)$ & 8 & Young $\Ycal^{\dagger}\Ycal$ ($7!$ terms) & $16$ & \texttt{N\_Pvec} & $-54.226\,767$ & $87.581$ & \texttt{N\_Pvec} \\
 $^{14}\mathrm{N}\,({}^4S)$ & 8 & Young $\Ycal^{\dagger}\Ycal$ ($7!$ terms) & $8$ & \texttt{N\_Pvec} & $-54.061\,634$ & $-98.093$ & \texttt{N\_Pvec\_check} \\
  & & & $16$ & & $-54.335\,916$ & $-21.568$ & \\
- & & & $32$ & & $-54.447\,102$ & $-1.493$ & \\
+ & & & $32$ & & $-54.451\,955$ & $-6.346$ & \\
+ & & & $40$ & & $-54.474\,963$ & --- & \\
+ & & & $48$ & & $-54.497\,001$ & --- & \\
+ & & & $56$ & & $-54.511\,165$ & --- & \\
 $^{14}\mathrm{N}\,({}^4S)$ & 8 & Young $\Ycal^{\dagger}\Ycal$ ($7!$ terms) & $9$ & \texttt{N\_matr} & $-53.951\,988$ & --- & \texttt{N\_matr} \\
 $^{14}\mathrm{N}\,({}^4S)$ & 8 & Young $\Ycal^{\dagger}\Ycal$ ($7!$ terms) & $3$ & \texttt{N\_C\_Pvec} & $-52.638\,710$ & --- & \texttt{N\_C\_Pvec} \\
 $\mathrm{Ps_2}\,(L{=}1)$ & 4 & \verb|(1-P13P24)(1+P12)(1+P34)| & $105$ & \texttt{RGL1} & $-0.334\,400$ & $0.009$ & \texttt{Ps2\_RGL1} \\
@@ -591,7 +598,7 @@ the five-particle energy derived from Refs.~\cite{Muolo2019,Amaral2019};
 $^9\mathrm{Be}$, the extrapolated value of Ref.~\cite{Hornyak2019};
 $\mathrm{He}$, Ref.~\cite{HeliumAtom}; $^7\mathrm{Li}$, the
 finite-nuclear-mass value of Ref.~\cite{Bralin2019}; $^{14}\mathrm{N}$, as many
-functions in Ref.~\cite{Sharkey2014}; $\mathrm{Ps_2}$, 500
+functions in Ref.~\cite{Sharkey2014}, which goes to 32; $\mathrm{Ps_2}$, 500
 functions~\cite{Bubin2008}. \texttt{N\_matr} and \texttt{N\_C\_Pvec} are short
 demonstrations of their models, for whose basis sizes no energy is published.}
 \label{tab:results}
@@ -672,7 +679,7 @@ Table~\ref{tab:results}, so that the runs reported here can be repeated
 and the implementation reused and extended: repository
 \url{https://github.com/AlainChance/ECG_Julia}, software record
 \href{https://doi.org/10.5281/zenodo.20761167}{doi:10.5281/zenodo.20761167}
-(this paper describes version~1.1.0). Each BFGS search also stops at a
+(this paper describes version~1.1.1). Each BFGS search also stops at a
 wall-clock limit (\texttt{optim\_time\_limit}, 10~s by default), so the
 optimization path, and with it the final energy of a long run, depends on the
 machine load.
@@ -872,12 +879,12 @@ Definition of Molecular Structure}, J.\ Am.\ Chem.\ Soc.\ \textbf{146}(3),
 1760--1764 (2024). \href{https://doi.org/10.1021/jacs.3c11467}{doi:10.1021/jacs.3c11467}.
 
 \bibitem{ECGV2Deposits}
-A.\ Chanc\'e, \emph{ECG V2 reproducibility deposits}, Zenodo (2026).
-\href{https://doi.org/10.5281/zenodo.24719019}{doi:10.5281/zenodo.24719019}.
+A.\ Chanc\'e, \emph{ECG V2 reproducibility deposits}, version~1.3.0, Zenodo (2026).
+\href{https://doi.org/10.5281/zenodo.25669716}{doi:10.5281/zenodo.25669716}.
 
 \bibitem{ECGV2Guide}
-A.\ Chanc\'e, \emph{ECG V2 reference guide}, Zenodo (2026).
-\href{https://doi.org/10.5281/zenodo.24722381}{doi:10.5281/zenodo.24722381}.
+A.\ Chanc\'e, \emph{ECG V2 reference guide}, version~2, Zenodo (2026).
+\href{https://doi.org/10.5281/zenodo.25669759}{doi:10.5281/zenodo.25669759}.
 
 \bibitem{ATOMMOLnonBO}
 S.\ Bubin and L.\ Adamowicz, \emph{Computer program \textup{\textsc{atom-mol-nonBO}}

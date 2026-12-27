@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.1 — nitrogen bases up to 56 functions, December 27, 2026
+
+- **N_Pvec_check** reproduces six nitrogen bases of [ECG_V2_Deposits] (A. Chancé, ECG V2 reproducibility deposits, version
+  1.3.0, Zenodo (2026), doi:10.5281/zenodo.25669716) as published, of 8, 16, 32, 40, 48 and 56 functions, with a CHECK, one
+  folder per basis; nothing is optimized. The basis of 32 functions is lower than that of 1.1.0: −54.451954996 hartree,
+  6.346 mHa below the published energy with as many functions. With 56 functions: −54.511165037 hartree. The six energies agree
+  with those of the record to its nine decimals, and with the values of its `VALIDATION.txt`, printed with more digits, to
+  within 1.5e-12 hartree.
+- `tools/project_checks.sh` checks the new basis of 32 functions.
+- Paper: Table 1 gives the energies of the new bases; Fig. 1 shows the nitrogen energy against the number of functions up to 56.
+- **HD+_CGL0** gives the 1500-function reference energy it is compared with as −0.597897968588 hartree; the difference it
+  prints is unchanged.
+- No code changes: the engine is that of 1.1.0.
+
 ## 1.1.0 — new release, December 7, 2026
 
 ### Corrected results

@@ -15,7 +15,7 @@ LOG=$R/tools/project_checks.log
 export ECG_ROOT=$P
 # label | case folder (relative to the tree root) | reference E (the CHECK of the basis recorded in the tree)
 CASES="N_K8|N_Pvec_check/K8|-54.061633771438807
-N_K32|N_Pvec_check/K32|-54.447102264642524
+N_K32|N_Pvec_check/K32|-54.451954996170187
 D3plus_K178|D3+_CGL0/K178|-1.3179967997505881
 H3plus_K100|H3+_CGL0/grow_K100/final_check|-1.3076332756471971"
 INPUTS="ecg_config.json inout.txt NonlinParam.txt Mass.txt PseudoCharge.txt YCoeff.txt YHYCoeff.txt YHYMatr.txt YMatr.txt"

@@ -28,4 +28,7 @@ K,energy_Ha,basis_file
 29,-54.424606227,nitrogen_K29_basis.txt
 30,-54.426828475,nitrogen_K30_basis.txt
 31,-54.428625953,nitrogen_K31_basis.txt
-32,-54.447102265,nitrogen_K32_basis.txt
+32,-54.451954996,nitrogen_K32_basis.txt
+40,-54.474962816,nitrogen_K40_basis.txt
+48,-54.497001102,nitrogen_K48_basis.txt
+56,-54.511165037,nitrogen_K56_basis.txt
